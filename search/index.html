@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SHG AI · دليلك الذكي لكل حاجة في سوهاج</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f0;--card:#fff;--ink:#0d2428;--mute:#5b7074;--line:#d5dfdc;--nile:#0b3f46;--gold:#e3a63a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#07181b;--card:#0e2529;--ink:#e8f1ee;--mute:#93aaac;--line:#1e3b40;--nile:#0b3338}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:300 15px/1.7 Alexandria,system-ui,sans-serif}
+header{background:var(--nile);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 20px 0;position:relative}
+.w{max-width:640px;margin:auto}.logo{font-weight:800;letter-spacing:.04em;direction:ltr;text-align:right}.logo i{font-style:normal;color:var(--gold)}
+h1{font-size:clamp(30px,9vw,48px);line-height:1.35;font-weight:800;margin:36px 0 8px}header p{opacity:.8}
+svg{display:block;width:100%;height:56px;margin-top:18px}
+form{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;margin:-28px auto 14px;position:relative;box-shadow:0 18px 40px -22px #0008}
+input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:400 16px Alexandria;padding:12px}
+button,.b{font:600 14px Alexandria;border:0;border-radius:14px;padding:10px 18px;background:var(--gold);color:#1d1403;cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:0 16px 48px}.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.chips button{background:none;border:1px solid var(--line);color:var(--ink);font-weight:400;white-space:nowrap}
+#say{color:var(--mute);margin:6px 2px 12px}
+article{background:var(--card);border-radius:6px 22px 6px 22px;padding:18px;margin-bottom:12px;border:1px solid var(--line)}
+article:first-of-type{border-top:4px solid var(--gold)}
+h2{font-size:19px;font-weight:600;line-height:1.5}small{color:var(--mute);display:block}
+ul{list-style:none;padding:0;margin:10px 0}li{display:flex;gap:8px;align-items:baseline}li u{flex:1;border-bottom:2px dotted var(--line);text-decoration:none}li b{font-weight:600}
+.act{display:flex;gap:8px;flex-wrap:wrap}.act .g{background:none;border:1px solid var(--line);color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}td,th{border:1px solid var(--line);padding:8px;text-align:right;vertical-align:top}
+footer{color:var(--mute);font-size:12px;text-align:center;margin-top:24px}
+</style></head><body>
+<header><div class="w"><div class="logo">SHG <i>AI</i></div>
+<h1>اسأل عن أي حاجة<br>في سوهاج</h1><p>أكل، سناتر، عقارات. اكتب زي ما بتتكلم.</p></div>
+<svg viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C70 6 130 54 210 32S340 8 400 28V56H0Z" fill="var(--gold)" opacity=".55"/><path d="M0 44C80 18 140 60 220 40S340 22 400 40V56H0Z" fill="var(--bg)"/></svg></header>
+<main class="w">
+<form id="f"><input id="q" placeholder="كشري في الزهراء تحت 100" aria-label="سؤالك" autocomplete="off"><button>دوّر</button></form>
+<div class="chips" id="c"></div><p id="say" aria-live="polite"></p><div id="r"></div>
+<footer>البيانات تجريبية ولسه ما اتأكدتش. اتصل وأكد السعر والميعاد قبل ما تروح.</footer>
+</main><script src="engine.js"></script></body></html>
