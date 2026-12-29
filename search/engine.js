@@ -37,6 +37,7 @@ async function run(q){if(!q.trim())return;const R=$("r"),local=parse(q);
  if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
  let res=search(f);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,8);
  $("say").textContent=res.length?`لقيت ${res.length} مكان${f.area?" في "+f.area:""}${res.length>8?"، ودول أنسب 8":""}.`:"لسه معندناش ده. جرّب كلمة أبسط أو من غير المنطقة.";
+ $("say").textContent+=g?" (فهم السؤال: AI)":" (فهم السؤال: محرك محلي)";
  R.replaceChildren(...last.map(card))}
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
 for(const t of["كشري","فراخ تحت 150","أرخص بيتزا","كورس انجليزي","عقارات"]){const b=el("button",t);b.onclick=()=>{$("q").value=t;run(t)};$("c").append(b)}
