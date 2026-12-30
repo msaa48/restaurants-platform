@@ -42,9 +42,18 @@ const HELLO=["عايز إيه من سوهاج؟","أنا مستنيك أهه… 
 "ومن حِكَم جدودنا…","اللي يسأل ما يتوهش","الصبر مفتاح الفرج… بس إنت زوّدتها","في التأني السلامة، بس مش للدرجة دي يا بوي","اللي ما يقولش آه، ما حدش يقول له سلامتك","على قد لحافك مد رجليك… وقول ميزانيتك وأني أظبطك",
 "خلاص يا سيدي، أني قاعد. وقت ما تعوزني اكتب"];
 let h=0,timer2;
-function hello(){const box=$("hello");if(box.hidden)return;const l=$("line");
- if($("q").value||document.hidden){timer2=setTimeout(hello,1500);return} // بيكتب أو الصفحة مقفولة: نسكت
- l.style.opacity=0;timer2=setTimeout(()=>{const t=HELLO[h];l.textContent=t;l.style.opacity=1;h=h+1<HELLO.length?h+1:2;timer2=setTimeout(hello,h==1?2000:t.includes("\n")?7000:3800)},400)}
+// شكل القلة حسب الكلام
+const shape=t=>/بيتين|\n/.test(t)?"rab":/حِكَم|اللي |الصبر|التأني|لحافك/.test(t)?"wise":/اشرب|شاي/.test(t)?"tea":"";
+function morph(k){const v=$("qulla");if((v.dataset.s||"")==k)return;v.dataset.s=k;const g=v.querySelector(".s-q").parentNode;g.animate([{transform:"scale(.3) rotate(-25deg)"},{transform:"scale(1.15)"},{transform:"none"}],500)}
+function say(t,wait){const l=$("line");l.style.opacity=0;timer2=setTimeout(()=>{l.textContent=t;l.style.opacity=1;morph(shape(t));timer2=setTimeout(hello,wait)},400)}
+function hello(){if($("hello").hidden)return;
+ if($("q").value||document.hidden){timer2=setTimeout(hello,1500);return}
+ const t=HELLO[h];h++;if(h==HELLO.length){h=2;$("hush").hidden=false}
+ say(t,h==1?2000:t.includes("\n")?7000:3800)}
+// «اسكت»: ينام 20 لـ 30 ثانية ويرجع يناغشه
+const BACK=["خلصت سكات؟ أني ما أقدرش أقعد ساكت أكتر من إكده","وحشتك صح؟ قول ما تتكسفش","أني صحيت يا بوي… ها، لقيت الكلام؟","سكتّ أهه زي ما قلت، وإنت برضك ما نطقتش!"];
+$("hush").onclick=()=>{clearTimeout(timer2);$("hush").hidden=true;$("line").style.opacity=1;$("line").textContent="طيب يا سيدي… سكتّ";morph("sleep");
+ timer2=setTimeout(()=>{$("hush").hidden=false;say(BACK[Math.random()*BACK.length|0],4500)},20000+Math.random()*10000)};
 timer2=setTimeout(hello,900);
 async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;$("hello").hidden=true;$("q").value="";
  const C=$("chat"),me=el("p",q,"me"),w=el("div",null,"wait"),t=el("span");w.innerHTML=FACE;w.append(t);C.append(me,w);me.scrollIntoView({behavior:"smooth"});
