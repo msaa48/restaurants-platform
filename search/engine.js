@@ -36,10 +36,16 @@ function card({o,hit}){const a=el("div",null,"place");a.append(el("h2",o.n),el("
  a.append(b);return a}
 function compare(){const d=el("div");for(const x of last.slice(0,2))d.append(card(x));return d}
 let busy=false;const said=[];
-// المقدمة: سؤال، وبعد ثانيتين كأنه مستني الرد
-const HELLO=["عايز إيه من سوهاج؟","أنا مستنيك… قول ومتتكسفش","جعان؟ بتدوّر على درس؟ اكتبلي"];
-let h=0;function hello(){const l=$("line");l.style.opacity=0;setTimeout(()=>{l.textContent=HELLO[h];l.style.opacity=1;if(++h<HELLO.length)setTimeout(hello,h==1?2000:3500)},400)}
-setTimeout(hello,900);
+// المقدمة: ترحيب، وبعدين مناغشة، وبعدين شاعر، وبعدين حكيم. تلف طول ما هو مستني
+const HELLO=["عايز إيه من سوهاج؟","أنا مستنيك أهه… قول ومتتكسفش","مالك ساكت إكده يا واد عمي؟","اكتب يا بوي، هو أني هعضّك؟","جعان ولا عيّان ولا بتدوّر على درس؟ انطق","والنبي لتقول، ده أني قاعدلك من صباحية ربنا","إنت مكسوف مني؟ ده أني قُلّة، مش حماتك","طب اشرب بُق ميّه وفكّر على مهلك",
+"طيب اسمع مني بيتين على ما تفتكر…","يا قاعد ساكت ولا سائل\nالقُلّة ملّت من السكات\nقول اللي في بالك يا عاقل\nده العمر ساعات ورا ساعات","يا نيل يا جاري على سوهاج\nسلّم على أهل البلد\nواللي في قلبه سؤال محتاج\nيسأل، ما يتكسفش من حد",
+"ومن حِكَم جدودنا…","اللي يسأل ما يتوهش","الصبر مفتاح الفرج… بس إنت زوّدتها","في التأني السلامة، بس مش للدرجة دي يا بوي","اللي ما يقولش آه، ما حدش يقول له سلامتك","على قد لحافك مد رجليك… وقول ميزانيتك وأني أظبطك",
+"خلاص يا سيدي، أني قاعد. وقت ما تعوزني اكتب"];
+let h=0,timer2;
+function hello(){const box=$("hello");if(box.hidden)return;const l=$("line");
+ if($("q").value||document.hidden){timer2=setTimeout(hello,1500);return} // بيكتب أو الصفحة مقفولة: نسكت
+ l.style.opacity=0;timer2=setTimeout(()=>{const t=HELLO[h];l.textContent=t;l.style.opacity=1;h=h+1<HELLO.length?h+1:2;timer2=setTimeout(hello,h==1?2000:t.includes("\n")?7000:3800)},400)}
+timer2=setTimeout(hello,900);
 async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;$("hello").hidden=true;$("q").value="";
  const C=$("chat"),me=el("p",q,"me"),w=el("div",null,"wait"),t=el("span");w.innerHTML=FACE;w.append(t);C.append(me,w);me.scrollIntoView({behavior:"smooth"});
  let n=Math.random()*WAIT.length|0;const tick=()=>t.textContent=WAIT[n++%WAIT.length];tick();const timer=setInterval(tick,1300);
