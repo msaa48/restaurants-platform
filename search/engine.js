@@ -1,10 +1,10 @@
 // المحرك: الـAI بيشوف السؤال بس، والبحث كله هنا
 const AI="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-parse",$=i=>document.getElementById(i);
 const N=s=>String(s||"").replace(/[\u064B-\u0652ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).toLowerCase();
-const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلو","حلويات","جاتوه","تورت","كنافه"],["ساندوتش","سندوتش"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
+const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلويات","مسكر","مسكره","مسكرات","حلي","تحليه","جاتوه","تورت","كنافه","بسبوسه","رز بلبن","ارز بلبن","وافل","ايس كريم","قشطوطه"],["ساندوتش","سندوتش"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
 const TYPE={restaurants:/مطعم|مطاعم|اكل|وجبه|اكله|جعان|غدا|عشا|فطار/,education:/سنتر|سناتر|مركز|كورس|درس|دروس|تعليم|اكاديمي/,realestate:/عقار|شقه|شقق|فيلا|كمبوند/};
 const AREAS=["الزهراء","الثقافة","الجمهورية","سوهاج الجديدة","الشرق","أخميم","النيل","المحطة","الكوامل","التحرير","أسيوط","العارف","الجلاء","الكورنيش"];
-const STOP=new Set("عايز عاوز عايزه فين في من على علي حد تحت اقل ارخص حاجه حلو كويس احسن سوهاج جنيه ج ممكن لو سمحت اكل مطعم مطاعم سنتر مركز كورس دروس بكام عندك فيه او و مع ب طب قارن الاول التاني بالتاني".split(" "));
+const STOP=new Set("نفسي ابغي محتاج حاجات عايز عاوز عايزه فين في من على علي حد تحت اقل ارخص حاجه حلو كويس احسن سوهاج جنيه ج ممكن لو سمحت اكل مطعم مطاعم سنتر مركز كورس دروس بكام عندك فيه او و مع ب طب قارن الاول التاني بالتاني".split(" "));
 let DB=[],ctx={words:[]},last=[];
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 function parse(q){const s=N(q),m=s.match(/(\d+)/),area=AREAS.find(a=>s.includes(N(a)));
@@ -13,15 +13,16 @@ function parse(q){const s=N(q),m=s.match(/(\d+)/),area=AREAS.find(a=>s.includes(
  return{type,area,max:m?+m[1]:0,cheap:/ارخص|رخيص/.test(s),compare:/قارن|مقارنه|الفرق/.test(s),words}}
 async function ai(q){try{const r=await fetch(AI,{method:"POST",body:JSON.stringify({q}),signal:AbortSignal.timeout(3500)});const j=await r.json();return j.ok?j.f:null}catch{return null}}
 const has=(t,w)=>(SYN.find(g=>g.includes(w))||[w]).some(x=>t.includes(x));
-function search(f){const res=[];for(const o of DB){
+function search(f,any){const res=[];for(const o of DB){
  if(f.type&&o.t!=f.type)continue;if(f.area&&!N(o.a).includes(N(f.area)))continue;
  let sc=0,hit=[],all=true;
  for(const w of f.words){const items=o.i.filter(i=>has(N(i[0]+" "+i[2]),w)),head=has(N(o.n+" "+o.k),w),body=has(N(o.x),w);
-  if(!items.length&&!head&&!body){all=false;break}sc+=(head?6:0)+(items.length?3:0)+(body?1:0);hit.push(...items)}
- if(!all)continue;hit=[...new Set(hit.length?hit:o.i)];
+  if(!items.length&&!head&&!body){if(any)continue;all=false;break}sc+=(head?6:0)+(items.length?3:0)+(body?1:0);hit.push(...items)}
+ if(!all||any&&!sc)continue;hit=[...new Set(hit.length?hit:o.i)];
  if(f.max){hit=hit.filter(i=>i[1]&&i[1]<=f.max);if(!hit.length)continue}
  if(f.cheap){hit=hit.filter(i=>i[1]).sort((a,b)=>a[1]-b[1]);if(!hit.length)continue}
  res.push({o,hit,sc:sc+(o.a?1:0)+(o.h?1:0),min:Math.min(...hit.map(i=>i[1]||1e9))})}
+ if(!res.length&&!any&&f.words.length>1)return search(f,true);
  return res.sort((a,b)=>f.cheap?a.min-b.min:b.sc-a.sc)}
 function card({o,hit}){const a=el("article");a.append(el("h2",o.n),el("small",o.a||"العنوان لسه مش متسجل"));if(o.h)a.append(el("small",o.h));
  const u=el("ul");for(const i of hit.slice(0,3)){const l=el("li");l.append(el("span",i[0]),el("u"));if(i[1])l.append(el("b",i[1]+" ج"));u.append(l)}a.append(u);

@@ -13,7 +13,7 @@ form{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);bo
 input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:400 16px Alexandria;padding:12px}
 button,.b{font:600 14px Alexandria;border:0;border-radius:14px;padding:10px 18px;background:var(--gold);color:#1d1403;cursor:pointer;text-decoration:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-main{padding:0 16px 48px}.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+main{padding:0 16px 48px}.chips::-webkit-scrollbar{display:none}.chips{scrollbar-width:none;display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
 .chips button{background:none;border:1px solid var(--line);color:var(--ink);font-weight:400;white-space:nowrap}
 #say{color:var(--mute);margin:6px 2px 12px}
 article{background:var(--card);border-radius:6px 22px 6px 22px;padding:18px;margin-bottom:12px;border:1px solid var(--line)}
