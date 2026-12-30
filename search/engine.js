@@ -50,13 +50,16 @@ function hello(){if($("hello").hidden)return;
  if($("q").value||document.hidden){timer2=setTimeout(hello,1500);return}
  const t=HELLO[h];h++;if(h==HELLO.length){h=2;$("hush").hidden=false}
  say(t,h==1?2000:t.includes("\n")?7000:3800)}
-// «اسكت»: ينام 20 لـ 30 ثانية ويرجع يناغشه
+// «اسكت»: ينام لحد ما المقطع يخلص ويرجع يناغشه. لو المقطع اتوقف، يصحى بعد 20 ثانية
 const BACK=["خلصت سكات؟ أني ما أقدرش أقعد ساكت أكتر من إكده","وحشتك صح؟ قول ما تتكسفش","أني صحيت يا بوي… ها، لقيت الكلام؟","سكتّ أهه زي ما قلت، وإنت برضك ما نطقتش!"];
 $("hush").onclick=()=>{clearTimeout(timer2);$("hush").hidden=true;$("line").style.opacity=1;$("line").textContent="طيب يا سيدي… سكتّ";morph("sleep");$("mute").hidden=!playTune();
- timer2=setTimeout(()=>{quiet();$("hush").hidden=false;say(BACK[Math.random()*BACK.length|0],4500)},20000+Math.random()*10000)};
+ timer2=setTimeout(wake,120000)};
+function wake(){clearTimeout(timer2);quiet();$("hush").hidden=false;say(BACK[Math.random()*BACK.length|0],4500)}
+tune.onended=wake;
+function cut(){if($("mute").hidden)return;quiet();clearTimeout(timer2);timer2=setTimeout(wake,20000)}
 // النغمة تقف بزرارها، ومع الكتابة، ولما الصفحة تستخبى
 function quiet(){stopTune();$("mute").hidden=true}
-$("mute").onclick=quiet;$("q").addEventListener("input",quiet);document.addEventListener("visibilitychange",()=>{if(document.hidden)quiet()});
+$("mute").onclick=cut;$("q").addEventListener("input",cut);document.addEventListener("visibilitychange",()=>{if(document.hidden)cut()});
 // موجات هادية وهي نايمة: أعلى في النص وأهدى في الأطراف
 for(let i=0;i<31;i++){const b=el("i");b.style.setProperty("--h",(.2+.8*Math.sin(Math.PI*(i+1)/32)*(.65+.35*Math.sin(i*.9))).toFixed(2));b.style.animationDelay=-(i*.17)+"s";$("waves").append(b)}
 timer2=setTimeout(hello,900);
