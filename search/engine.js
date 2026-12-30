@@ -1,17 +1,17 @@
 // المحرك: الـAI بيشوف السؤال بس، والبحث كله هنا
 const AI="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-parse",$=i=>document.getElementById(i);
 const N=s=>String(s||"").replace(/[\u064B-\u0652ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).toLowerCase();
-const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلويات","مسكر","مسكره","مسكرات","تحليه","جاتوه","تورت","كنافه","بسبوسه","رز بلبن","ارز بلبن","وافل","ايس كريم","قشطوطه"],["ساندوتش","سندوتش"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
+const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلويات","احلي","مسكر","مسكره","مسكرات","تحليه","جاتوه","تورت","كنافه","بسبوسه","رز بلبن","ارز بلبن","وافل","ايس كريم","قشطوطه"],["ساندوتش","سندوتش"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
 const TYPE={restaurants:/مطعم|مطاعم|اكل|وجبه|اكله|جعان|غدا|عشا|فطار/,education:/سنتر|سناتر|مركز|كورس|درس|دروس|تعليم|اكاديمي/,realestate:/عقار|شقه|شقق|فيلا|كمبوند/};
 const AREAS=["الزهراء","الثقافة","الجمهورية","سوهاج الجديدة","الشرق","أخميم","النيل","المحطة","الكوامل","التحرير","أسيوط","العارف","الجلاء","الكورنيش"];
-const STOP=new Set("نفسي ابغي محتاج حاجات عايز عاوز عايزه فين في من على علي حد تحت اقل ارخص حاجه حلو كويس احسن سوهاج جنيه ج ممكن لو سمحت اكل مطعم مطاعم سنتر مركز كورس دروس بكام عندك فيه او و مع ب طب قارن الاول التاني بالتاني".split(" "));
+const STOP=new Set("بعد قبل غدا الغدا عشا العشا نفسي ابغي محتاج حاجات عايز عاوز عايزه فين في من على علي حد تحت اقل ارخص حاجه حلو كويس احسن سوهاج جنيه ج ممكن لو سمحت اكل مطعم مطاعم سنتر مركز كورس دروس بكام عندك فيه او و مع ب طب قارن الاول التاني بالتاني".split(" "));
 let DB=[],ctx={words:[]},last=[];
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 function parse(q){const s=N(q),m=s.match(/(\d+)/),area=AREAS.find(a=>s.includes(N(a)));
  const type=Object.keys(TYPE).find(k=>TYPE[k].test(s));
  const words=s.replace(area?N(area):"\0","").split(/[^\p{L}a-z]+/u).filter(w=>w.length>1&&!STOP.has(w)&&!(type&&TYPE[type].test(w)&&type!="realestate")).map(w=>w.replace(/^(وال|بال|ال)/,""));
  return{type,area,max:m?+m[1]:0,cheap:/ارخص|رخيص/.test(s),compare:/قارن|مقارنه|الفرق/.test(s),words}}
-async function ai(q){try{const r=await fetch(AI,{method:"POST",body:JSON.stringify({q}),signal:AbortSignal.timeout(3500)});const j=await r.json();return j.ok?j.f:null}catch{return null}}
+async function ai(q){try{const r=await fetch(AI,{method:"POST",body:JSON.stringify({q}),signal:AbortSignal.timeout(9000)});const j=await r.json();return j.ok?j.f:null}catch{return null}}
 const has=(t,w)=>(SYN.find(g=>g.includes(w))||[w]).some(x=>t.includes(x));
 function search(f,any){const res=[];for(const o of DB){
  if(f.type&&o.t!=f.type)continue;if(f.area&&!N(o.a).includes(N(f.area)))continue;
@@ -36,7 +36,7 @@ async function run(q){if(!q.trim())return;const R=$("r"),local=parse(q);
  if(g)f={...local,type:g.type||local.type,area:local.area,max:+g.max||local.max,words:(g.words||[]).map(w=>N(w).replace(/^ال/,"")).filter(w=>!STOP.has(w))};
  // متابعة: «طب أرخص» تكمّل على البحث اللي فات
  if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
- let res=search(f);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,8);
+ let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,8);
  $("say").textContent=res.length?`لقيت ${res.length} مكان${f.area?" في "+f.area:""}${res.length>8?"، ودول أنسب 8":""}.`:"لسه معندناش ده. جرّب كلمة أبسط أو من غير المنطقة.";
  $("say").textContent+=g?" (فهم السؤال: AI)":" (فهم السؤال: محرك محلي)";
  R.replaceChildren(...last.map(card))}
