@@ -69,7 +69,7 @@ $("mute").onclick=cut;$("q").addEventListener("input",cut);document.addEventList
 // موجات هادية وهي نايمة: أعلى في النص وأهدى في الأطراف
 for(let i=0;i<31;i++){const b=el("i");b.style.setProperty("--h",(.2+.8*Math.sin(Math.PI*(i+1)/32)*(.65+.35*Math.sin(i*.9))).toFixed(2));b.style.animationDelay=-(i*.17)+"s";$("waves").append(b)}
 timer2=setTimeout(hello,900);
-async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet();$("hello").hidden=true;$("q").value="";
+async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet();$("hello").hidden=$("chips").hidden=true;$("q").value="";
  const C=$("chat"),me=el("p",q,"me"),w=el("div",null,"wait"),t=el("span");w.innerHTML=FACE;w.append(t);C.append(me,w);me.scrollIntoView({behavior:"smooth"});
  let n=Math.random()*WAIT.length|0;const tick=()=>t.textContent=WAIT[n++%WAIT.length];tick();const timer=setInterval(tick,1300);
  const out=el("div");
@@ -88,5 +88,6 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
     let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,4);
     out.append(el("p",res.length?"دول أنسب حاجة لقيتها:":"لسه معندناش ده. قولهالي بطريقة تانية."),...last.map(card))}}
  }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
+for(const b of $("chips").children)b.onclick=()=>run(b.textContent);
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
 fetch("index.json").then(r=>r.json()).then(d=>DB=d);
