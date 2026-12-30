@@ -9,7 +9,7 @@ header{padding:calc(14px + env(safe-area-inset-top)) 0;font-weight:700;direction
 #qulla{width:130px}#qulla .body{transform-origin:60px 138px;animation:wake 1.4s cubic-bezier(.3,1.6,.5,1) both,sway 3.5s 1.4s ease-in-out infinite}
 @keyframes wake{0%{transform:translateY(-90px) scale(.7);opacity:0}55%{transform:scale(1.15,.82);opacity:1}100%{transform:none}}
 @keyframes sway{50%{transform:rotate(5deg)}75%{transform:rotate(-4deg)}}
-.s-tea,.s-rab,.x{display:none}[data-s=tea] .s-q,[data-s=rab] .s-q{display:none}[data-s=tea] .s-tea,[data-s=rab] .s-rab,[data-s=wise] .x-wise,[data-s=sleep] .x-sleep{display:inline}
+.s-tea,.s-rab,.x{display:none}[data-s=tea] .s-q,[data-s=rab] .s-q{display:none}[data-s=tea] .s-tea,[data-s=rab] .s-rab,[data-s=wise] .x-wise,[data-s=sleep] .x-sleep{display:inline}[data-s=sleep] .eye{display:none}
 .pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.3) rotate(-25deg)}70%{transform:scale(1.12)}}
 .bow{animation:bow 1s ease-in-out infinite}@keyframes bow{50%{transform:translate(10px,8px)}}.steam{animation:bow 1.6s infinite}
 #hush{border:0;border-radius:20px;background:var(--soft);color:var(--ink);font:300 13px Alexandria;padding:8px 16px;margin-top:10px;cursor:pointer}
@@ -31,14 +31,14 @@ form button{width:44px;height:44px;border:0;border-radius:50%;background:var(--a
 <ellipse class="sh" cx="60" cy="142" rx="36" ry="5" fill="#0002"/>
 <g class="body"><g class="s-q"><path d="M47 38h26l-3 22c22 8 32 24 32 42 0 24-20 36-42 36s-42-12-42-36c0-18 10-34 32-42Z" fill="#c4784a"/>
 <path d="M22 98l10-8 10 8 9-8 9 8 9-8 9 8 10-8 10 8" fill="none" stroke="#f3d9b1" stroke-width="3"/>
-<path d="M38 36q0-24 22-24t22 24q-22-9-44 0Z" fill="#f4f1e8" stroke="#b9b4a5"/>
+<path d="M38 41q0-28 22-28t22 28q-22-6-44 0Z" fill="#f4f1e8" stroke="#b9b4a5"/>
 <g class="eye" fill="#2b1d16"><circle cx="48" cy="76" r="3.5"/><circle cx="72" cy="76" r="3.5"/></g>
 <path d="M50 112q10 9 20 0" fill="none" stroke="#2b1d16" stroke-width="3" stroke-linecap="round"/>
-<g class="x x-wise"><path d="M36 106q24 14 48 0q-4 34-24 34t-24-34Z" fill="#f4f1e8" stroke="#b9b4a5"/><g fill="none" stroke="#2b1d16" stroke-width="2"><circle cx="48" cy="76" r="9"/><circle cx="72" cy="76" r="9"/><path d="M57 76h6"/></g></g>
-<g class="x x-sleep"><path d="M42 76h13M65 76h13" stroke="#2b1d16" stroke-width="7"/><path d="M41 77q7 6 14 0M64 77q7 6 14 0" fill="none" stroke="#f3d9b1" stroke-width="2"/><text x="94" y="46" font-size="18" fill="#6d8083">z z</text></g></g>
-<g class="s-tea"><path d="M30 66h56l8 66H22Z" fill="#3d7f8a"/><path d="M28 86L6 70l4-6 20 10M88 74q26 6 2 40" fill="none" stroke="#3d7f8a" stroke-width="8"/><path d="M38 66q20-20 40 0" fill="#2c626b"/><circle cx="58" cy="50" r="5" fill="#e3a63a"/><path class="steam" d="M46 38q-10-10 0-20M66 38q10-10 0-20" fill="none" stroke="#9bb" stroke-width="3"/><g fill="#fff"><circle cx="47" cy="98" r="4"/><circle cx="69" cy="98" r="4"/></g><path d="M48 112q10 9 20 0" fill="none" stroke="#fff" stroke-width="3"/></g>
+<g class="x x-wise"><path d="M36 121q24 12 48 0q-6 27-24 27t-24-27Z" fill="#f4f1e8" stroke="#b9b4a5"/><g fill="none" stroke="#2b1d16" stroke-width="2"><circle cx="48" cy="76" r="9"/><circle cx="72" cy="76" r="9"/><path d="M57 76h6"/></g></g>
+<g class="x x-sleep"><path d="M42 75q6 6 12 0M66 75q6 6 12 0" fill="none" stroke="#2b1d16" stroke-width="3" stroke-linecap="round"/><text x="96" y="58" font-size="18" fill="#6d8083">z z</text></g></g>
+<g class="s-tea"><path d="M30 66h56l8 66H22Z" fill="#3d7f8a"/><path d="M28 86L12 72l4-6 14 10M88 74q26 6 2 40" fill="none" stroke="#3d7f8a" stroke-width="8"/><path d="M38 66q20-20 40 0" fill="#2c626b"/><circle cx="58" cy="50" r="5" fill="#e3a63a"/><path class="steam" d="M46 38q-10-10 0-20M66 38q10-10 0-20" fill="none" stroke="#9bb" stroke-width="3"/><g fill="#fff"><circle cx="47" cy="98" r="4"/><circle cx="69" cy="98" r="4"/></g><path d="M48 112q10 9 20 0" fill="none" stroke="#fff" stroke-width="3"/></g>
 <g class="s-rab"><path d="M56 8h8v96h-8Z" fill="#7a4a2a"/><circle cx="60" cy="112" r="28" fill="#a5663a"/><path d="M50 16h20M50 28h20" stroke="#7a4a2a" stroke-width="5"/><path d="M58 14v120M62 14v120" stroke="#f3d9b1"/><g fill="#2b1d16"><circle cx="48" cy="106" r="3.5"/><circle cx="72" cy="106" r="3.5"/></g><path d="M52 122q8 7 16 0" fill="none" stroke="#2b1d16" stroke-width="3"/><path class="bow" d="M18 96L102 78" stroke="#e3a63a" stroke-width="3"/><text x="90" y="40" font-size="22" fill="#e3a63a">♪</text></g></g></svg>
 <p id="line"></p><button type="button" id="hush" hidden>اسكت يا قُلّة</button></div>
 <main id="chat" aria-live="polite"></main>
 <form id="f"><input id="q" placeholder="اسأل بكلامك…" aria-label="سؤالك" autocomplete="off"><button aria-label="إرسال">↑</button></form>
-<script src="engine.js?v=7"></script></body></html>
+<script src="engine.js?v=8"></script></body></html>
