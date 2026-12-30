@@ -2,14 +2,16 @@
 const AI="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-parse",$=i=>document.getElementById(i);
 const N=s=>String(s||"").replace(/[\u064B-\u0652ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).toLowerCase();
 const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلويات","احلي","مسكر","مسكره","مسكرات","تحليه","جاتوه","تورت","كنافه","بسبوسه","رز بلبن","ارز بلبن","وافل","ايس كريم","قشطوطه"],["ساندوتش","سندوتش"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
-const TYPE={restaurants:/مطعم|مطاعم|اكل|وجبه|اكله|جعان|غدا|عشا|فطار/,education:/سنتر|سناتر|مركز|كورس|درس|دروس|تعليم|اكاديمي/,realestate:/عقار|شقه|شقق|فيلا|كمبوند/};
+const TYPE={restaurants:/مطعم|مطاعم|اكل|وجبه|اكله|جعان|جوعان|طبخ|غدا|عشا|فطار/,education:/سنتر|سناتر|مركز|كورس|درس|دروس|تعليم|اكاديمي/,realestate:/عقار|شقه|شقق|فيلا|كمبوند/};
 const AREAS=["الزهراء","الثقافة","الجمهورية","سوهاج الجديدة","الشرق","أخميم","النيل","المحطة","الكوامل","التحرير","أسيوط","العارف","الجلاء","الكورنيش"];
-const STOP=new Set("بعد قبل غدا الغدا عشا العشا نفسي ابغي محتاج حاجات عايز عاوز عايزه فين في من على علي حد تحت اقل ارخص حاجه حلو كويس احسن سوهاج جنيه ج ممكن لو سمحت اكل مطعم مطاعم سنتر مركز كورس دروس بكام عندك فيه او و مع ب طب قارن الاول التاني بالتاني".split(" "));
+const STOP=new Set("بعد قبل غدا الغدا عشا العشا نفسي ابغي محتاج حاجات عايز عاوز عايزه فين في من على علي حد تحت اقل ارخص حاجه حلو كويس احسن سوهاج جنيه ج ممكن لو سمحت اكل مطعم مطاعم سنتر مركز كورس دروس بكام عندك فيه او و عاوزه اطلب اطلبلي هات عندكم مع ب طب قارن الاول التاني بالتاني".split(" "));
 let DB=[],ctx={words:[]},last=[];
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+// كلمات الطلب العامة مش كلمات بحث (ومعاها واو العطف)
+const clean=(ws,type)=>ws.filter(w=>!STOP.has(w)&&!STOP.has(w.replace(/^و/,""))&&!(type&&type!="realestate"&&TYPE[type].test(w)));
 function parse(q){const s=N(q),m=s.match(/(\d+)/),area=AREAS.find(a=>s.includes(N(a)));
  const type=Object.keys(TYPE).find(k=>TYPE[k].test(s));
- const words=s.replace(area?N(area):"\0","").split(/[^\p{L}a-z]+/u).filter(w=>w.length>1&&!STOP.has(w)&&!(type&&TYPE[type].test(w)&&type!="realestate")).map(w=>w.replace(/^(وال|بال|ال)/,""));
+ const words=clean(s.replace(area?N(area):"\0","").split(/[^\p{L}a-z]+/u).filter(w=>w.length>1),type).map(w=>w.replace(/^(وال|بال|ال)/,""));
  return{type,area,max:m?+m[1]:0,cheap:/ارخص|رخيص/.test(s),compare:/قارن|مقارنه|الفرق/.test(s),words}}
 async function ai(q,extra){try{const r=await fetch(AI,{method:"POST",body:JSON.stringify({q,...extra}),signal:AbortSignal.timeout(9000)});const j=await r.json();return j.ok?j.f:null}catch{return null}}
 const has=(t,w)=>(SYN.find(g=>g.includes(w))||[w]).some(x=>t.includes(x));
@@ -72,12 +74,15 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
  const out=el("div");
  try{const local=parse(q),slow=new Promise(r=>setTimeout(r,900));
   if(local.compare){await slow;out.append(el("p",last.length>1?"دول أول اتنين جنب بعض:":"دوّر الأول، وبعدين قولّي قارن."));if(last.length>1)out.append(compare())}
-  else{const g=await ai(q,{ctx:{type:ctx.type,words:ctx.words,area:ctx.area,max:ctx.max},history:said.slice(-4)});await slow;said.push(q);
+  else{let g=await ai(q,{ctx:{type:ctx.type,words:ctx.words,area:ctx.area,max:ctx.max},history:said.slice(-4)});await slow;said.push(q);
+   // اللي طالب أكل أو درس أو شقة ياخد نتايج، حتى لو الـAI حسبها دردشة
+   if(g?.action=="chat"&&local.type)g=null;
+   if(/طبخ/.test(N(q)))out.append(el("p","أني ما بطبخش يا غالي، بس أعرف مين يطبخلك."));
    if(g?.action=="chat")out.append(el("p",g.reply||"قول يا كبير، عايز إيه؟"));
    else if(g?.action=="pick")out.append(last[g.n-1]?card(last[g.n-1]):el("p","أنهي واحد تقصد؟"));
    else if(g?.action=="compare")out.append(last.length>1?compare():el("p","دوّر الأول، وبعدين أقارنلك."));
    else{let f=local;
-    if(g)f={type:g.type,max:g.max,cheap:g.cheap||local.cheap,area:AREAS.find(x=>g.area&&N(g.area).includes(N(x)))||local.area,words:g.words.map(x=>N(x).replace(/^ال/,"")).filter(x=>!STOP.has(x))};
+    if(g)f={type:g.type||local.type,max:g.max,cheap:g.cheap||local.cheap,area:AREAS.find(x=>g.area&&N(g.area).includes(N(x)))||local.area,words:clean(g.words.map(x=>N(x).replace(/^ال/,"")),g.type||local.type)};
     else if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
     let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,4);
     out.append(el("p",res.length?"دول أنسب حاجة لقيتها:":"لسه معندناش ده. قولهالي بطريقة تانية."),...last.map(card))}}
