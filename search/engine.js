@@ -11,7 +11,7 @@ function parse(q){const s=N(q),m=s.match(/(\d+)/),area=AREAS.find(a=>s.includes(
  const type=Object.keys(TYPE).find(k=>TYPE[k].test(s));
  const words=s.replace(area?N(area):"\0","").split(/[^\p{L}a-z]+/u).filter(w=>w.length>1&&!STOP.has(w)&&!(type&&TYPE[type].test(w)&&type!="realestate")).map(w=>w.replace(/^(وال|بال|ال)/,""));
  return{type,area,max:m?+m[1]:0,cheap:/ارخص|رخيص/.test(s),compare:/قارن|مقارنه|الفرق/.test(s),words}}
-async function ai(q){try{const r=await fetch(AI,{method:"POST",body:JSON.stringify({q}),signal:AbortSignal.timeout(9000)});const j=await r.json();return j.ok?j.f:null}catch{return null}}
+async function ai(q,extra){try{const r=await fetch(AI,{method:"POST",body:JSON.stringify({q,...extra}),signal:AbortSignal.timeout(9000)});const j=await r.json();return j.ok?j.f:null}catch{return null}}
 const has=(t,w)=>(SYN.find(g=>g.includes(w))||[w]).some(x=>t.includes(x));
 function search(f,any){const res=[];for(const o of DB){
  if(f.type&&o.t!=f.type)continue;if(f.area&&!N(o.a).includes(N(f.area)))continue;
@@ -35,18 +35,26 @@ function card({o,hit}){const a=el("div",null,"place");a.append(el("h2",o.n),el("
  if(WA){b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("طلب من SHG AI — عايز أطلب من "+o.n);b.target="_blank"}else b.onclick=()=>b.textContent="الطلب هيتفعّل قريب";
  a.append(b);return a}
 function compare(){const d=el("div");for(const x of last.slice(0,2))d.append(card(x));return d}
-let busy=false;
+let busy=false;const said=[];
+// المقدمة: سؤال، وبعد ثانيتين كأنه مستني الرد
+const HELLO=["عايز إيه من سوهاج؟","أنا مستنيك… قول ومتتكسفش","جعان؟ بتدوّر على درس؟ اكتبلي"];
+let h=0;function hello(){const l=$("line");l.style.opacity=0;setTimeout(()=>{l.textContent=HELLO[h];l.style.opacity=1;if(++h<HELLO.length)setTimeout(hello,h==1?2000:3500)},400)}
+setTimeout(hello,900);
 async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;$("hello").hidden=true;$("q").value="";
  const C=$("chat"),me=el("p",q,"me"),w=el("div",null,"wait"),t=el("span");w.innerHTML=FACE;w.append(t);C.append(me,w);me.scrollIntoView({behavior:"smooth"});
  let n=Math.random()*WAIT.length|0;const tick=()=>t.textContent=WAIT[n++%WAIT.length];tick();const timer=setInterval(tick,1300);
  const out=el("div");
  try{const local=parse(q),slow=new Promise(r=>setTimeout(r,900));
   if(local.compare){await slow;out.append(el("p",last.length>1?"دول أول اتنين جنب بعض:":"دوّر الأول، وبعدين قولّي قارن."));if(last.length>1)out.append(compare())}
-  else{const g=await ai(q);await slow;let f=local;
-   if(g)f={...local,type:g.type||local.type,max:+g.max||local.max,words:(g.words||[]).map(x=>N(x).replace(/^ال/,"")).filter(x=>!STOP.has(x))};
-   if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
-   let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,4);
-   out.append(el("p",res.length?"دول أنسب حاجة لقيتها:":"لسه معندناش ده. قولهالي بطريقة تانية."),...last.map(card))}
+  else{const g=await ai(q,{ctx:{type:ctx.type,words:ctx.words,area:ctx.area,max:ctx.max},history:said.slice(-4)});await slow;said.push(q);
+   if(g?.action=="chat")out.append(el("p",g.reply||"قول يا كبير، عايز إيه؟"));
+   else if(g?.action=="pick")out.append(last[g.n-1]?card(last[g.n-1]):el("p","أنهي واحد تقصد؟"));
+   else if(g?.action=="compare")out.append(last.length>1?compare():el("p","دوّر الأول، وبعدين أقارنلك."));
+   else{let f=local;
+    if(g)f={type:g.type,max:g.max,cheap:g.cheap||local.cheap,area:AREAS.find(x=>g.area&&N(g.area).includes(N(x)))||local.area,words:g.words.map(x=>N(x).replace(/^ال/,"")).filter(x=>!STOP.has(x))};
+    else if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
+    let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,4);
+    out.append(el("p",res.length?"دول أنسب حاجة لقيتها:":"لسه معندناش ده. قولهالي بطريقة تانية."),...last.map(card))}}
  }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
 fetch("index.json").then(r=>r.json()).then(d=>DB=d);
