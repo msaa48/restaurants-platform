@@ -1,10 +1,9 @@
-# restaurants-platform
-قالب منيو المطاعم، منسوخ من `msaa48/demos`.
+# SHG AI — دليلك الذكي في سوهاج
+شات بحث عن أماكن سوهاج، ومعاه قالب منيو المطاعم.
 
-- `restaurants/core/`: القالب والتصميمات والمساعد.
-- `restaurants/demo/data.json`: بيانات مطعم المثال.
-- `restaurants/list.json`: قايمة المطاعم.
-- `server/sales-chat.ts`: كود المساعد (منشور حاليًا على Supabase بتاع الديموهات).
-
-النشر: Cloudflare Pages (من غير build، ومجلد الإخراج `/`).
-لسه: لوحة التحكم، وقاعدة بيانات مستقلة.
+- الموقع: https://restaurants-platform.msaa4820021718.workers.dev/search/
+- [STATUS.md](STATUS.md): الوضع الحالي والناقص
+- [ARCHITECTURE.md](ARCHITECTURE.md): الملفات والتشغيل
+- [DECISIONS.md](DECISIONS.md): القرارات
+- [CHANGELOG.md](CHANGELOG.md): التغييرات
+- [CLAUDE.md](CLAUDE.md): قواعد الشغل
