@@ -31,7 +31,15 @@ const WA="201024976797";
 // شخصية الدليل (من تصميمنا) وعبارات الانتظار
 const FACE='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="15" fill="#c68a5c"/><path d="M8 19Q9 4 24 4T40 19Q24 11 8 19Z" fill="#f4f1e8" stroke="#b9b4a5"/><g class="eye" fill="#1c1c1c"><circle cx="18" cy="25" r="2"/><circle cx="30" cy="25" r="2"/></g><path d="M14 32q5-4 10 0q5-4 10 0q-5 6-10 2q-5 4-10-2Z" fill="#2b1d16"/></svg>';
 const WAIT=["ثانية يا أبو عمو…","بقلّب في سوهاج حتة حتة…","بسأل عمك اللي عارف كل حاجة…","حاضر من عينيا…","استنى، الشاي على النار…","بلف على الشوارع…"];
-function card({o,hit}){const a=el("div",null,"place"),br=(o.a||"").split("|");
+// القاعدة: المطعم يعرض أرخص وجباته وساندوتشاته، من غير إضافات ومشروبات وصواني
+const SIDE=/زياده|حشو|حواف|فرايز|فريت|^بطاطس(?! كريب)|^(ارز|رز) (?!بلبن)/;
+const MEAL=/رغيف|وجب|ساندوتش|سندوتش|ساندويتش|سندويتش|برجر|برغر|شاورما|كريب|بيتزا|فطيره|حواوشي|كشري|(ربع|نص) (فرخه|فراخ|دجاج|كفته)/;
+const EXTRA=/^(اضاف|اكسترا|زياده|صوص|كومبو)|\|.*(اضاف|صوص|مشروب|عصير|عصاير|مقبلات|سلطات)/,BIG=/صنيه|صينيه|صواني|عيله|عائلي|لمه/;
+function cheapest(items,words){const by=a=>[...a].sort((x,y)=>(x[1]||1e9)-(y[1]||1e9)),key=i=>N(i[0])+"|"+N(i[2]);
+ if(words.some(w=>BIG.test(w)))return by(items);
+ const ok=items.filter(i=>!EXTRA.test(key(i))&&!SIDE.test(N(i[0]))&&!BIG.test(key(i))),meals=ok.filter(i=>MEAL.test(key(i)));
+ return by(meals.length?meals:ok.length?ok:items)}
+function card({o,hit}){if(o.t=="restaurants")hit=cheapest(hit,ctx.words||[]);const a=el("div",null,"place"),br=(o.a||"").split("|");
  a.append(el("h2",o.n),el("small",br[0].replace("الفرع الرئيسي:","").trim()+(br.length>1?" · وفروع تانية":"")||"العنوان لسه مش متسجل"));
  if(hit.length){const u=el("ul");for(const i of hit.slice(0,3)){const l=el("li");l.append(el("span",i[0]));if(i[1])l.append(el("b",i[1]+" ج"));u.append(l)}a.append(u)}
  const b=el(WA?"a":"button","اطلب عن طريقنا","order");
