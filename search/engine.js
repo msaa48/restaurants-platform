@@ -24,22 +24,29 @@ function search(f,any){const res=[];for(const o of DB){
  res.push({o,hit,sc:sc+(o.a?1:0)+(o.h?1:0),min:Math.min(...hit.map(i=>i[1]||1e9))})}
  if(!res.length&&!any&&f.words.length>1)return search(f,true);
  return res.sort((a,b)=>f.cheap?a.min-b.min:b.sc-a.sc)}
-function card({o,hit}){const a=el("article");a.append(el("h2",o.n),el("small",o.a||"العنوان لسه مش متسجل"));if(o.h)a.append(el("small",o.h));
- const u=el("ul");for(const i of hit.slice(0,3)){const l=el("li");l.append(el("span",i[0]),el("u"));if(i[1])l.append(el("b",i[1]+" ج"));u.append(l)}a.append(u);
- const d=el("div",null,"act"),link=(t,h,c)=>{const x=el("a",t,"b "+(c||""));x.href=h;d.append(x)};
- if(o.p)link("اتصل","tel:"+o.p);if(o.w)link("واتساب","https://wa.me/"+o.w.replace(/\D/g,""),"g");link("الصفحة كاملة",o.u,"g");a.append(d);return a}
-function compare(){const[a,b]=last,t=el("table"),row=(k,f)=>{const r=el("tr");r.append(el("th",k),el("td",f(a)),el("td",f(b)));t.append(r)};
- row("المكان",x=>x.o.n);row("العنوان",x=>x.o.a||"—");row("أقل سعر",x=>x.min<1e9?x.min+" ج":"—");row("المواعيد",x=>x.o.h||"—");row("التوصيل",x=>x.o.v||"—");return t}
-async function run(q){if(!q.trim())return;const R=$("r"),local=parse(q);
- if(local.compare){R.replaceChildren(last.length>1?compare():"");$("say").textContent=last.length>1?"دي الفروق بين أول نتيجتين.":"دوّر الأول، وبعدين قولّي قارن.";return}
- $("say").textContent="بدوّر…";const g=await ai(q);let f=local;
- if(g)f={...local,type:g.type||local.type,area:local.area,max:+g.max||local.max,words:(g.words||[]).map(w=>N(w).replace(/^ال/,"")).filter(w=>!STOP.has(w))};
- // متابعة: «طب أرخص» تكمّل على البحث اللي فات
- if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
- let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,8);
- $("say").textContent=res.length?`لقيت ${res.length} مكان${f.area?" في "+f.area:""}${res.length>8?"، ودول أنسب 8":""}.`:"لسه معندناش ده. جرّب كلمة أبسط أو من غير المنطقة.";
- $("say").textContent+=g?" (فهم السؤال: AI)":" (فهم السؤال: محرك محلي)";
- R.replaceChildren(...last.map(card))}
+// رقم واتساب الشركة بصيغة 20XXXXXXXXXX
+const WA="";
+// شخصية الدليل (من تصميمنا) وعبارات الانتظار
+const FACE='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="15" fill="#c68a5c"/><path d="M8 19Q9 4 24 4T40 19Q24 11 8 19Z" fill="#f4f1e8" stroke="#b9b4a5"/><g class="eye" fill="#1c1c1c"><circle cx="18" cy="25" r="2"/><circle cx="30" cy="25" r="2"/></g><path d="M14 32q5-4 10 0q5-4 10 0q-5 6-10 2q-5 4-10-2Z" fill="#2b1d16"/></svg>';
+const WAIT=["ثانية يا أبو عمو…","بقلّب في سوهاج حتة حتة…","بسأل عمك اللي عارف كل حاجة…","حاضر من عينيا…","استنى، الشاي على النار…","بلف على الشوارع…"];
+function card({o,hit}){const a=el("div",null,"place");a.append(el("h2",o.n),el("small",o.a||"العنوان لسه مش متسجل"));
+ for(const i of hit.slice(0,3)){const l=el("div");l.append(el("span",i[0]));if(i[1])l.append(el("span",i[1]+" ج"));a.append(l)}
+ const b=el(WA?"a":"button","اطلب عن طريقنا","order");
+ if(WA){b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("عايز أطلب من "+o.n);b.target="_blank"}else b.onclick=()=>b.textContent="الطلب هيتفعّل قريب";
+ a.append(b);return a}
+function compare(){const d=el("div");for(const x of last.slice(0,2))d.append(card(x));return d}
+let busy=false;
+async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;$("hello").hidden=true;$("q").value="";
+ const C=$("chat"),me=el("p",q,"me"),w=el("div",null,"wait"),t=el("span");w.innerHTML=FACE;w.append(t);C.append(me,w);me.scrollIntoView({behavior:"smooth"});
+ let n=Math.random()*WAIT.length|0;const tick=()=>t.textContent=WAIT[n++%WAIT.length];tick();const timer=setInterval(tick,1300);
+ const out=el("div");
+ try{const local=parse(q),slow=new Promise(r=>setTimeout(r,900));
+  if(local.compare){await slow;out.append(el("p",last.length>1?"دول أول اتنين جنب بعض:":"دوّر الأول، وبعدين قولّي قارن."));if(last.length>1)out.append(compare())}
+  else{const g=await ai(q);await slow;let f=local;
+   if(g)f={...local,type:g.type||local.type,max:+g.max||local.max,words:(g.words||[]).map(x=>N(x).replace(/^ال/,"")).filter(x=>!STOP.has(x))};
+   if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
+   let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,4);
+   out.append(el("p",res.length?"دول أنسب حاجة لقيتها:":"لسه معندناش ده. قولهالي بطريقة تانية."),...last.map(card))}
+ }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
-for(const t of["كشري","فراخ تحت 150","أرخص بيتزا","كورس انجليزي","عقارات"]){const b=el("button",t);b.onclick=()=>{$("q").value=t;run(t)};$("c").append(b)}
-fetch("index.json").then(r=>r.json()).then(d=>{DB=d;$("say").textContent=`${d.length} مكان في الدليل دلوقتي.`});
+fetch("index.json").then(r=>r.json()).then(d=>DB=d);
