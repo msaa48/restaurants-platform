@@ -54,6 +54,8 @@ function hello(){if($("hello").hidden)return;
 const BACK=["خلصت سكات؟ أني ما أقدرش أقعد ساكت أكتر من إكده","وحشتك صح؟ قول ما تتكسفش","أني صحيت يا بوي… ها، لقيت الكلام؟","سكتّ أهه زي ما قلت، وإنت برضك ما نطقتش!"];
 $("hush").onclick=()=>{clearTimeout(timer2);$("hush").hidden=true;$("line").style.opacity=1;$("line").textContent="طيب يا سيدي… سكتّ";morph("sleep");
  timer2=setTimeout(()=>{$("hush").hidden=false;say(BACK[Math.random()*BACK.length|0],4500)},20000+Math.random()*10000)};
+// موجات هادية وهي نايمة: أعلى في النص وأهدى في الأطراف
+for(let i=0;i<31;i++){const b=el("i");b.style.setProperty("--h",(.2+.8*Math.sin(Math.PI*(i+1)/32)*(.65+.35*Math.sin(i*.9))).toFixed(2));b.style.animationDelay=-(i*.17)+"s";$("waves").append(b)}
 timer2=setTimeout(hello,900);
 async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;$("hello").hidden=true;$("q").value="";
  const C=$("chat"),me=el("p",q,"me"),w=el("div",null,"wait"),t=el("span");w.innerHTML=FACE;w.append(t);C.append(me,w);me.scrollIntoView({behavior:"smooth"});
