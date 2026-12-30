@@ -45,14 +45,17 @@ let h=0,timer2;
 // شكل القلة حسب الكلام
 const shape=t=>/بيتين|\n/.test(t)?"rab":/حِكَم|اللي |الصبر|التأني|لحافك/.test(t)?"wise":/اشرب|شاي/.test(t)?"tea":"";
 function morph(k){const v=$("qulla");if((v.dataset.s||"")==k)return;v.dataset.s=k;const g=v.querySelector(".s-q").parentNode;g.animate([{transform:"scale(.3) rotate(-25deg)"},{transform:"scale(1.15)"},{transform:"none"}],500)}
-function say(t,wait){const l=$("line");l.style.opacity=0;timer2=setTimeout(()=>{l.textContent=t;l.style.opacity=1;morph(shape(t));timer2=setTimeout(hello,wait)},400)}
+// الكلام بيظهر كلمة كلمة (مش حرف حرف عشان العربي ما يتقطعش)
+function show(t){const l=$("line"),rows=t.split("\n");let n=0;l.textContent="";l.className=rows.length>1?"poem":"";
+ for(const r of rows){const s=el("span");for(const w of r.split(" ")){const b=el("b",w);b.style.animationDelay=n++*.09+"s";s.append(b," ")}l.append(s)}}
+function say(t,wait){$("line").classList.add("out");timer2=setTimeout(()=>{show(t);morph(shape(t));timer2=setTimeout(hello,wait)},350)}
 function hello(){if($("hello").hidden)return;
  if($("q").value||document.hidden){timer2=setTimeout(hello,1500);return}
  const t=HELLO[h];h++;if(h==HELLO.length){h=2;$("hush").hidden=false}
  say(t,h==1?2000:t.includes("\n")?7000:3800)}
 // «اسكت»: ينام لحد ما المقطع يخلص ويرجع يناغشه. لو المقطع اتوقف، يصحى بعد 20 ثانية
 const BACK=["خلصت سكات؟ أني ما أقدرش أقعد ساكت أكتر من إكده","وحشتك صح؟ قول ما تتكسفش","أني صحيت يا بوي… ها، لقيت الكلام؟","سكتّ أهه زي ما قلت، وإنت برضك ما نطقتش!"];
-$("hush").onclick=()=>{clearTimeout(timer2);$("hush").hidden=true;$("line").style.opacity=1;$("line").textContent="طيب يا سيدي… سكتّ";morph("sleep");$("mute").hidden=!playTune();
+$("hush").onclick=()=>{clearTimeout(timer2);$("hush").hidden=true;show("طيب يا سيدي… سكتّ");morph("sleep");$("mute").hidden=!playTune();
  timer2=setTimeout(wake,120000)};
 function wake(){clearTimeout(timer2);quiet();$("hush").hidden=false;say(BACK[Math.random()*BACK.length|0],4500)}
 tune.onended=wake;
