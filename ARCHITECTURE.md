@@ -1,7 +1,7 @@
 # المعمارية
 - `search/index.html`: الواجهة والمقدمة.
 - `search/engine.js`: المحرك المحلي، السياق، الكروت.
-- `search/tune.js`: نغمة الناي والربابة.
+- `search/tune.js`: تشغيل تسجيل الرباب `search/rabab.mp3`.
 - `search/build.js`: يبني `index.json`: `node search/build.js <مسار demos>`.
 - `restaurants/`: قالب المنيو ومطعم المثال.
 
