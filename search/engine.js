@@ -25,14 +25,14 @@ function search(f,any){const res=[];for(const o of DB){
  if(!res.length&&!any&&f.words.length>1)return search(f,true);
  return res.sort((a,b)=>f.cheap?a.min-b.min:b.sc-a.sc)}
 // رقم واتساب الشركة بصيغة 20XXXXXXXXXX
-const WA="";
+const WA="201024976797";
 // شخصية الدليل (من تصميمنا) وعبارات الانتظار
 const FACE='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="15" fill="#c68a5c"/><path d="M8 19Q9 4 24 4T40 19Q24 11 8 19Z" fill="#f4f1e8" stroke="#b9b4a5"/><g class="eye" fill="#1c1c1c"><circle cx="18" cy="25" r="2"/><circle cx="30" cy="25" r="2"/></g><path d="M14 32q5-4 10 0q5-4 10 0q-5 6-10 2q-5 4-10-2Z" fill="#2b1d16"/></svg>';
 const WAIT=["ثانية يا أبو عمو…","بقلّب في سوهاج حتة حتة…","بسأل عمك اللي عارف كل حاجة…","حاضر من عينيا…","استنى، الشاي على النار…","بلف على الشوارع…"];
 function card({o,hit}){const a=el("div",null,"place");a.append(el("h2",o.n),el("small",o.a||"العنوان لسه مش متسجل"));
  for(const i of hit.slice(0,3)){const l=el("div");l.append(el("span",i[0]));if(i[1])l.append(el("span",i[1]+" ج"));a.append(l)}
  const b=el(WA?"a":"button","اطلب عن طريقنا","order");
- if(WA){b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("عايز أطلب من "+o.n);b.target="_blank"}else b.onclick=()=>b.textContent="الطلب هيتفعّل قريب";
+ if(WA){b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("طلب من SHG AI — عايز أطلب من "+o.n);b.target="_blank"}else b.onclick=()=>b.textContent="الطلب هيتفعّل قريب";
  a.append(b);return a}
 function compare(){const d=el("div");for(const x of last.slice(0,2))d.append(card(x));return d}
 let busy=false;
