@@ -1,5 +1,5 @@
 // المحرك: الـAI بيشوف السؤال بس، والبحث كله هنا
-const AI="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-parse",$=i=>document.getElementById(i);
+const AI="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-parse-test",PLACES="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-places",$=i=>document.getElementById(i);
 const N=s=>String(s||"").replace(/[\u064B-\u0652ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).toLowerCase();
 const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلويات","احلي","مسكر","مسكره","مسكرات","تحليه","جاتوه","تورت","كنافه","بسبوسه","رز بلبن","ارز بلبن","وافل","ايس كريم","قشطوطه"],["ساندوتش","سندوتش"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
 const TYPE={restaurants:/مطعم|مطاعم|اكل|وجبه|اكله|جعان|جوعان|طبخ|غدا|عشا|فطار/,education:/سنتر|سناتر|مركز|كورس|درس|دروس|تعليم|اكاديمي/,realestate:/عقار|شقه|شقق|فيلا|كمبوند/};
@@ -45,6 +45,12 @@ function card({o,hit}){if(o.t=="restaurants")hit=cheapest(hit,ctx.words||[]);con
  const b=el(WA?"a":"button","اطلب عن طريقنا","order");
  if(WA){b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("طلب من SHG AI — عايز أطلب من "+o.n);b.target="_blank"}else b.onclick=()=>b.textContent="الطلب هيتفعّل قريب";
  a.append(b);return a}
+// نشاط مش في الداتا المحلية: نسأل اللوحة، والطلب بيتسجل هناك
+async function places(need){try{const r=await fetch(PLACES,{method:"POST",body:JSON.stringify({need}),signal:AbortSignal.timeout(9000)}),j=await r.json();return j.ok?j.places:null}catch{return null}}
+function place(p){const a=el("div",null,"place");a.append(el("h2",p.name+(p.featured?" · مميز":"")),el("small",[p.area,p.address,p.hours].filter(Boolean).join(" — ")));
+ if(p.items.length){const u=el("ul");for(const i of p.items){const l=el("li");l.append(el("span",i));u.append(l)}a.append(u)}
+ if(p.offers)a.append(el("small",p.offers));
+ const b=el("a","اطلب عن طريقنا","order");b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("طلب من SHG AI — عايز "+p.name);b.target="_blank";a.append(b);return a}
 function compare(){const d=el("div");for(const x of last.slice(0,2))d.append(card(x));return d}
 let busy=false;const said=[];
 // المقدمة: ترحيب، وبعدين مناغشة، وبعدين شاعر، وبعدين حكيم. تلف طول ما هو مستني
@@ -90,11 +96,14 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
    if(g?.action=="chat")out.append(el("p",g.reply||"قول يا كبير، عايز إيه؟"));
    else if(g?.action=="pick")out.append(last[g.n-1]?card(last[g.n-1]):el("p","أنهي واحد تقصد؟"));
    else if(g?.action=="compare")out.append(last.length>1?compare():el("p","دوّر الأول، وبعدين أقارنلك."));
+   else if(g?.type=="other"&&g.need){const found=await places(g.need);
+    if(found?.length)out.append(el("p",g.reply||"دول اللي عندنا:"),...found.map(place));
+    else out.append(el("p",found?"سلامتك يا غالي… لسه معنديش "+g.need+" متسجل، وسجّلت طلبك.":"ماعرفتش أدوّر دلوقتي، جرّب كمان شوية."));ctx={words:[]};last=[]}
    else{let f=local;
     if(g)f={type:g.type||local.type,max:g.max,cheap:g.cheap||local.cheap,area:AREAS.find(x=>g.area&&N(g.area).includes(N(x)))||local.area,words:clean(g.words.map(x=>N(x).replace(/^ال/,"")),g.type||local.type)};
     else if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
     let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,4);
-    out.append(el("p",res.length?"دول أنسب حاجة لقيتها:":"لسه معندناش ده. قولهالي بطريقة تانية."),...last.map(card))}}
+    out.append(el("p",res.length?g?.reply||"دول أنسب حاجة لقيتها:":"لسه معندناش ده. قولهالي بطريقة تانية."),...last.map(card))}}
  }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
 for(const b of $("chips").children)b.onclick=()=>run(b.textContent);
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
