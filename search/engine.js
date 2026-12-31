@@ -26,7 +26,7 @@ function search(f,any){const res=[];for(const o of DB){
  if(f.max){hit=hit.filter(i=>i[1]&&i[1]<=f.max);if(!hit.length)continue}
  if(f.cheap){hit=hit.filter(i=>i[1]).sort((a,b)=>a[1]-b[1]);if(!hit.length)continue}
  res.push({o,hit,sc:sc+(o.a?1:0)+(o.h?1:0),min:Math.min(...hit.map(i=>i[1]||1e9))})}
- if(!res.length&&!any&&f.words.length>1)return search(f,true);
+ if(!res.length&&!any&&f.words.length>1)return Object.assign(search(f,true),{loose:true});
  return res.sort((a,b)=>f.cheap?a.min-b.min:b.sc-a.sc)}
 // رقم واتساب الشركة بصيغة 20XXXXXXXXXX
 const WA="201024976797";
@@ -105,7 +105,11 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
     if(g)f={type:g.type||local.type,max:g.max,cheap:g.cheap||local.cheap,area:AREAS.find(x=>g.area&&N(g.area).includes(N(x)))||local.area,words:clean(g.words.map(x=>N(x).replace(/^ال/,"")),g.type||local.type)};
     else if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
     let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,4);
-    out.append(el("p",res.length?g?.reply||"دول أنسب حاجة لقيتها:":"لسه معندناش ده. قولهالي بطريقة تانية."),...last.map(card))}}
+    if(res.length)out.append(el("p",res.loose?"مالقتش طلبك بالظبط، دي أقرب حاجة:":g?.reply||"دول أنسب حاجة لقيتها:"),...last.map(card));
+    // مفيش نتيجة: نسأل اللوحة، وهي بتسجل الطلب
+    else{const found=f.words.length?await places(f.words.join(" ")):null;
+     if(found?.length)out.append(el("p","دول اللي عندنا:"),...found.map(place));
+     else out.append(el("p",found?"لسه معندناش ده، وسجّلت طلبك.":"لسه معندناش ده. قولهالي بطريقة تانية."))}}}
  }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
 for(const b of $("chips").children)b.onclick=()=>run(b.textContent);
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
