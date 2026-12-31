@@ -5,6 +5,8 @@ const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب",
 const TYPE={restaurants:/مطعم|مطاعم|اكل|وجبه|اكله|جعان|جوعان|طبخ|غدا|عشا|فطار/,education:/سنتر|سناتر|مركز|كورس|درس|دروس|تعليم|اكاديمي/,realestate:/عقار|شقه|شقق|فيلا|كمبوند/};
 const AREAS=["الزهراء","الثقافة","الجمهورية","سوهاج الجديدة","الشرق","أخميم","النيل","المحطة","الكوامل","التحرير","أسيوط","العارف","الجلاء","الكورنيش"];
 const STOP=new Set("بعد قبل غدا الغدا عشا العشا نفسي ابغي محتاج حاجات عايز عاوز عايزه فين في من على علي حد تحت اقل ارخص حاجه حلو كويس احسن سوهاج جنيه ج ممكن لو سمحت اكل مطعم مطاعم سنتر مركز كورس دروس بكام عندك فيه او و عاوزه اطلب اطلبلي هات عندكم مع ب طب قارن الاول التاني بالتاني".split(" "));
+// المدينة الحالية: البيانات كلها محفوظة، والمعروض مدينة التطبيق بس
+const CITY="سوهاج";
 let DB=[],ctx={words:[]},last=[];
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 // كلمات الطلب العامة مش كلمات بحث (ومعاها واو العطف)
@@ -113,4 +115,4 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
  }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
 for(const b of $("chips").children)b.onclick=()=>run(b.textContent);
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
-fetch("index.json").then(r=>r.json()).then(d=>DB=d);
+fetch("index.json?v=2").then(r=>r.json()).then(d=>DB=d.filter(o=>(o.c||"سوهاج")==CITY));

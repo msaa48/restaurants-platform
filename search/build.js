@@ -8,7 +8,7 @@ for(const t of ["restaurants","education","realestate"])for(const s of fs.readdi
  const items=t=="restaurants"?(d.sections||[]).flatMap(x=>x.items.map(i=>[i.name,+i.price||0,x.name])):
   t=="education"?(d.courses||[]).map(i=>[i.name||i.title||"",0,""]):(d.projects||[]).map(i=>[i.name,0,i.tagline||""]);
  const info=Array.isArray(d.info)?d.info.map(x=>Object.values(x).join(" ")).join(" "):"";
- out.push({t,n:d.name,k:d.kind||"",a:d.address||"",p:d.phone||"",w:d.whatsapp||"",h:d.hours||"",v:d.delivery||"",x:[d.about,info].join(" ").slice(0,300),i:items,u:`https://msaa48.github.io/demos/${t}/${s}/`})}
+ out.push({t,c:d.city||(/الرياض/.test(d.address)?"الرياض":"سوهاج"),n:d.name,k:d.kind||"",a:d.address||"",p:d.phone||"",w:d.whatsapp||"",h:d.hours||"",v:d.delivery||"",x:[d.about,info].join(" ").slice(0,300),i:items,u:`https://msaa48.github.io/demos/${t}/${s}/`})}
 // الطلب من خلالنا: مفيش أرقام ولا روابط محلات في الملف المنشور
 const D="[0-9٠-٩]",P=`(?:(?:\\+?20|0|٠)[1١][0125٠١٢٥](?:[ -]?${D}){8}|(?:0|٠)(?:93|٩٣)[ -]?${D}{7})`,L=`${P}(?:\\s*[\\/—،,-]\\s*${P})*`;
 const scrub=s=>String(s).replace(new RegExp(`\\s*\\(\\s*${L}\\s*\\)`,"g"),"").replace(new RegExp(`\\s*(?:للاستفسار:?|التليفون|تليفون|للتواصل:?|واتساب:?|—)?\\s*${L}`,"g"),"").replace(/\s*(?:فيسبوك )?(?:https?:\/\/)?(?:www\.)?facebook\.co\S*/g,"").trim();
