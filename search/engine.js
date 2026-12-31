@@ -1,7 +1,7 @@
 // المحرك: الـAI بيشوف السؤال بس، والبحث كله هنا
 const AI="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-parse-test",PLACES="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-places",$=i=>document.getElementById(i);
 const N=s=>String(s||"").replace(/[\u064B-\u0652ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).toLowerCase();
-const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلويات","احلي","مسكر","مسكره","مسكرات","تحليه","جاتوه","تورت","كنافه","بسبوسه","رز بلبن","ارز بلبن","وافل","ايس كريم","قشطوطه"],["ساندوتش","سندوتش"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
+const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلويات","احلي","مسكر","مسكره","مسكرات","تحليه","جاتوه","تورت","كنافه","بسبوسه","رز بلبن","ارز بلبن","وافل","ايس كريم","قشطوطه","وافلز"],["ساندوتش","سندوتش"],["رز","ارز"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
 const TYPE={restaurants:/مطعم|مطاعم|اكل|وجبه|اكله|جعان|جوعان|طبخ|غدا|عشا|فطار/,education:/سنتر|سناتر|مركز|كورس|درس|دروس|تعليم|اكاديمي/,realestate:/عقار|شقه|شقق|فيلا|كمبوند/};
 const AREAS=["الزهراء","الثقافة","الجمهورية","سوهاج الجديدة","الشرق","أخميم","النيل","المحطة","الكوامل","التحرير","أسيوط","العارف","الجلاء","الكورنيش"];
 const STOP=new Set("بعد قبل غدا الغدا عشا العشا نفسي ابغي محتاج حاجات عايز عاوز عايزه فين في من على علي حد تحت اقل ارخص حاجه حلو كويس احسن سوهاج جنيه ج ممكن لو سمحت اكل مطعم مطاعم سنتر مركز كورس دروس بكام عندك فيه او و عاوزه اطلب اطلبلي هات عندكم مع ب طب قارن الاول التاني بالتاني".split(" "));
@@ -14,7 +14,9 @@ function parse(q){const s=N(q),m=s.match(/(\d+)/),area=AREAS.find(a=>s.includes(
  const words=clean(s.replace(area?N(area):"\0","").split(/[^\p{L}a-z]+/u).filter(w=>w.length>1),type).map(w=>w.replace(/^(وال|بال|ال)/,""));
  return{type,area,max:m?+m[1]:0,cheap:/ارخص|رخيص/.test(s),compare:/قارن|مقارنه|الفرق/.test(s),words}}
 async function ai(q,extra){try{const r=await fetch(AI,{method:"POST",body:JSON.stringify({q,...extra}),signal:AbortSignal.timeout(9000)});const j=await r.json();return j.ok?j.f:null}catch{return null}}
-const has=(t,w)=>(SYN.find(g=>g.includes(w))||[w]).some(x=>t.includes(x));
+// مطابقة بالكلمة مش بالحروف: «لبس» ما تطلعش من «البسلة»
+const word=x=>new RegExp("(?<!\\p{L})و?(?:لل|ل|[بفك]?(?:ال)?)"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?:ه|ات|يات|ين|يه|ي|ا)?(?!\\p{L})","u");
+const has=(t,w)=>(SYN.find(g=>g.includes(w))||[w]).some(x=>word(x).test(t));
 function search(f,any){const res=[];for(const o of DB){
  if(f.type&&o.t!=f.type)continue;if(f.area&&!N(o.a).includes(N(f.area)))continue;
  let sc=0,hit=[],all=true;
