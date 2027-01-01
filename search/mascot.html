@@ -1,0 +1,141 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وش SHG AI المتحرك</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#035565;--cream:#fdfbf6;--bg:#fff;--soft:#eef3f2;--mute:#6d8083;--line:#03556526}
+@media(prefers-color-scheme:dark){:root{--ink:#7fd0d6;--bg:#0c1618;--soft:#16262a;--mute:#8fa5a8;--line:#7fd0d633}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:300 15px/1.7 "Readex Pro",system-ui,sans-serif;max-width:520px;margin:auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:19px;font-weight:600;line-height:1.5}
+.sub{color:var(--mute);font-size:12.5px;margin-top:5px}
+.card{background:var(--soft);border-radius:26px;padding:18px 14px;margin-top:16px;text-align:center}
+#big{width:200px;height:200px;margin:auto}
+.brand{font:600 21px "Readex Pro";letter-spacing:.6px;margin-top:2px}
+#stateName{font-size:12.5px;color:var(--mute);min-height:1.7em}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+button{font:400 13.5px "Readex Pro";color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:9px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.row button{font-size:12.5px;padding:7px 12px}
+h2{font-size:14px;font-weight:600;margin:24px 0 10px}
+.sizes{display:flex;align-items:flex-end;justify-content:center;gap:18px;background:var(--soft);border-radius:20px;padding:16px 8px}
+.sizes figure{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sizes figcaption{font-size:10.5px;color:var(--mute);white-space:nowrap}
+.compare{display:flex;justify-content:center;gap:20px;background:var(--soft);border-radius:20px;padding:14px}
+.compare figure{display:flex;flex-direction:column;align-items:center;gap:6px}
+.compare img,.compare .box{width:132px;height:132px;display:block}
+.compare figcaption{font-size:11px;color:var(--mute)}
+#exploded{background:var(--soft);border-radius:20px;padding:6px}
+#exploded svg{display:block;width:100%;height:auto}
+#exploded [id$="-face"]{opacity:.22}
+#exploded [id$="-eyeL"]{transform:translate(-14px,-4px)}
+#exploded [id$="-eyeR"]{transform:translate(14px,-4px)}
+#exploded [id$="-browL"]{transform:translate(-26px,2px)}
+#exploded [id$="-browR"]{transform:translate(26px,2px)}
+#exploded [id$="-earL"]{transform:translate(-20px,4px)}
+#exploded [id$="-earR"]{transform:translate(20px,4px)}
+#exploded [id$="-nose"]{transform:translate(0,12px)}
+#exploded [id$="-mouth"]{transform:translate(0,26px)}
+#exploded [id$="-turban"]{transform:translate(0,-14px)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.tags span{font-size:11px;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:3px 9px}
+.note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.85}
+.note b{color:var(--ink);font-weight:400}
+</style></head><body>
+
+<h1>وش SHG AI بقى متحرك</h1>
+<div class="sub">نسخة فيكتور من وش العمّ صاحب العمامة، مبنية أجزاء. تجربة على الفرع <code>identity/sohag-characters</code>. main ما اتلمستش، وصور الـ PNG القديمة زي ما هي.</div>
+
+<div class="card">
+  <div id="big"></div>
+  <div class="brand">SHG AI</div>
+  <div id="stateName">مستني</div>
+  <div class="btns" id="states">
+    <button type="button" data-s="idle" aria-pressed="true">مستني</button>
+    <button type="button" data-s="think" aria-pressed="false">بيدوّر</button>
+    <button type="button" data-s="found" aria-pressed="false">لقى</button>
+    <button type="button" data-s="empty" aria-pressed="false">مفيش نتيجة</button>
+    <button type="button" data-s="error" aria-pressed="false">حصلت مشكلة</button>
+  </div>
+  <div class="row">
+    <button type="button" id="auto" aria-pressed="false">دوّر الحالات لوحده</button>
+    <button type="button" id="talk" aria-pressed="false">اتكلم</button>
+    <button type="button" id="blink">ارمش</button>
+  </div>
+</div>
+
+<h2>بالمقاسات اللي في الموقع</h2>
+<div class="sizes">
+  <figure><div id="s132"></div><figcaption>١٣٢</figcaption></figure>
+  <figure><div id="s64"></div><figcaption>٦٤</figcaption></figure>
+  <figure><div id="s44"></div><figcaption>٤٤</figcaption></figure>
+  <figure><div id="s28"></div><figcaption>٢٨</figcaption></figure>
+</div>
+
+<h2>قبل وبعد</h2>
+<div class="compare">
+  <figure><img src="faces/guide.png" alt="الصورة المعتمدة"><figcaption>الصورة المعتمدة</figcaption></figure>
+  <figure><div class="box" id="cmp"></div><figcaption>الفيكتور</figcaption></figure>
+</div>
+<div class="note">الوشين نفس الوش. اللي على اليمين مرسوم خطوط مش صورة، عشان كده بيقدر يتنقّل بين الحالات.</div>
+
+<h2>الأجزاء اللي بتتحرك</h2>
+<div id="exploded"></div>
+<div class="tags"><span>عينين + بؤبؤ</span><span>حواجب</span><span>بق</span><span>خدود</span><span>دنين S و G</span><span>مناخير h</span><span>راس وعمامة</span><span>دمعة</span></div>
+
+<div class="note">
+  <b>اللي لسه خشن:</b> الوش إعادة رسم بالخطوط على نفس المرجع، مش تحويل للصورة نفسها. العمامة والخدود قريبين من الأصل مش مطابقين بالمللي. الوشوش الأربعة التانية لسه صور ثابتة.
+</div>
+
+<script src="mascot.js?v=1"></script>
+<script>
+(function(){
+  var names = {idle:'مستني',think:'بيدوّر',found:'لقى',empty:'مفيش نتيجة',error:'حصلت مشكلة'};
+  var big = SOHAGMascot.mount(document.getElementById('big'));
+  var cmp = SOHAGMascot.mount(document.getElementById('cmp'));
+  var smalls = [['s132',132],['s64',64],['s44',44],['s28',28]].map(function(p){
+    var el = document.getElementById(p[0]);
+    el.style.width = el.style.height = p[1] + 'px';
+    return SOHAGMascot.mount(el);
+  });
+  document.getElementById('exploded').innerHTML = SOHAGMascot.svg();
+
+  var nameEl = document.getElementById('stateName');
+  var btns = [].slice.call(document.querySelectorAll('#states button'));
+  function apply(s){
+    big.set(s); cmp.set(s);
+    smalls.forEach(function(m){ m.set(s); });
+    nameEl.textContent = names[s] || s;
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.s === s)); });
+  }
+  btns.forEach(function(b){ b.onclick = function(){ stopAuto(); apply(b.dataset.s); }; });
+
+  var order = ['idle','think','found','idle','empty','error','idle'];
+  var timer = null, i = 0, autoBtn = document.getElementById('auto');
+  function startAuto(){
+    autoBtn.setAttribute('aria-pressed','true'); i = 0; apply(order[0]);
+    timer = setInterval(function(){ i = (i+1) % order.length; apply(order[i]); }, 2000);
+  }
+  function stopAuto(){ if(timer){ clearInterval(timer); timer = null; } autoBtn.setAttribute('aria-pressed','false'); }
+  autoBtn.onclick = function(){ timer ? stopAuto() : startAuto(); };
+
+  var talkBtn = document.getElementById('talk'), talking = false;
+  talkBtn.onclick = function(){
+    talking = !talking; talkBtn.setAttribute('aria-pressed', String(talking)); big.talk(talking);
+  };
+  document.getElementById('blink').onclick = function(){ big.blink(); };
+
+  /* خطاف للتصوير والاختبار: ?state=found&t=180 يوقف الزمن عند ١٨٠ مللي من الانتقال */
+  var q = new URLSearchParams(location.search);
+  if (q.get('state')) {
+    var s = q.get('state'), t = parseInt(q.get('t') || '0', 10);
+    stopAuto(); big.seek(s, t);
+    nameEl.textContent = names[s] || s;
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.s === s)); });
+    if (q.get('talk')) big.talk(true);
+  }
+  if (q.get('auto')) startAuto();
+})();
+</script>
+</body></html>
