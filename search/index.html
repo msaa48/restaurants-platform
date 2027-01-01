@@ -4,7 +4,11 @@
 :root{color-scheme:light;--bg:#fff;--ink:#12262a;--mute:#6d8083;--soft:#f1f4f3;--a:#0b5a63}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1618;--ink:#e6eeec;--mute:#8fa5a8;--soft:#16262a;--a:#4db6bd}}
 *{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:300 15px/1.8 "Readex Pro",system-ui,sans-serif;padding:0 16px 140px;max-width:640px;margin:auto}
-header{padding:calc(14px + env(safe-area-inset-top)) 0;font-weight:700;direction:ltr;text-align:right}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 0 8px;direction:ltr;display:flex;justify-content:flex-end}
+#menu{position:relative}#menu summary{list-style:none;font-weight:700;cursor:pointer}#menu summary::-webkit-details-marker{display:none}#menu summary::after{content:" ▾";color:var(--mute)}
+#menu nav{position:absolute;right:0;top:calc(100% + 6px);width:230px;direction:rtl;background:var(--soft);border-radius:18px;padding:6px;box-shadow:0 10px 30px #0003}
+#menu button,#menu a{display:block;width:100%;text-align:right;background:none;border:0;border-radius:12px;padding:9px 12px;color:var(--ink);font:300 14px "Readex Pro",system-ui;text-decoration:none;cursor:pointer}
+#about summary{padding:9px 12px;font-size:14px;cursor:pointer;list-style:none}#menu small{padding:6px 12px 2px}#menu p{padding:2px 12px 8px;font-size:12px;color:var(--mute)}
 #hello{text-align:center;margin-top:12vh;font-size:18px}
 #qulla{width:130px}#qulla .body{transform-origin:60px 138px;animation:wake 1.4s cubic-bezier(.3,1.6,.5,1) both,sway 3.5s 1.4s ease-in-out infinite}
 @keyframes wake{0%{transform:translateY(-90px) scale(.7);opacity:0}55%{transform:scale(1.15,.82);opacity:1}100%{transform:none}}
@@ -39,7 +43,13 @@ form{z-index:1;position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bo
 input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:300 16px "Readex Pro";padding:10px 14px;outline:0}
 form button{width:44px;height:44px;border:0;border-radius:50%;background:var(--a);color:var(--bg);font-size:20px}
 </style></head><body>
-<header>SHG AI</header>
+<header><details id="menu"><summary>SHG AI</summary><nav>
+<button type="button" id="new">محادثة جديدة</button>
+<small>الأقسام</small><button type="button" data-q="عايز أكل">أكل</button><button type="button" data-q="عايز سنتر">دروس</button><button type="button" data-q="عايز شقة">عقارات</button>
+<a data-wa="عايز أسجّل محلي في SHG AI" target="_blank" rel="noopener">سجّل محلك</a>
+<a data-wa="عندي شكوى أو اقتراح لـ SHG AI" target="_blank" rel="noopener">كلّمنا</a>
+<details id="about"><summary>عن SHG AI</summary><p>دليل أنشطة سوهاج: اسأل بكلامك، والطلب بيتم عن طريقنا.</p></details>
+</nav></details></header>
 <div id="hello"><svg id="qulla" viewBox="0 0 120 150" aria-hidden="true">
 <ellipse class="sh" cx="60" cy="142" rx="36" ry="5" fill="#0002"/>
 <g class="body"><g class="s-q"><path d="M47 38h26l-3 22c22 8 32 24 32 42 0 24-20 36-42 36s-42-12-42-36c0-18 10-34 32-42Z" fill="#c4784a"/>
@@ -55,4 +65,4 @@ form button{width:44px;height:44px;border:0;border-radius:50%;background:var(--a
 <nav id="chips" aria-label="اقتراحات"><button type="button">جعان</button><button type="button">عايز سنتر</button><button type="button">بدوّر على شقة</button></nav>
 <main id="chat" aria-live="polite"></main>
 <form id="f"><input id="q" placeholder="اسأل بكلامك…" aria-label="سؤالك" autocomplete="off"><button aria-label="إرسال">↑</button></form>
-<script src="tune.js?v=3"></script><script src="engine.js?v=20"></script></body></html>
+<script src="tune.js?v=3"></script><script src="engine.js?v=20"></script><script src="menu.js?v=1"></script></body></html>
