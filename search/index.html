@@ -5,23 +5,16 @@
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1618;--ink:#e6eeec;--mute:#8fa5a8;--soft:#16262a;--a:#4db6bd}}
 *{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:300 15px/1.8 "Readex Pro",system-ui,sans-serif;padding:0 16px 140px;max-width:640px;margin:auto}
 header{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 0 8px;direction:ltr;display:flex;justify-content:flex-end}
-#menu{position:relative}#menu summary{list-style:none;font-weight:700;cursor:pointer}#menu summary::-webkit-details-marker{display:none}#menu summary::after{content:" ▾";color:var(--mute)}
+#menu{position:relative}#menu summary{list-style:none;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px}#menu summary::-webkit-details-marker{display:none}#menu summary::after{content:" ▾";color:var(--mute)}#menu .brand{width:26px;height:26px;display:block}
 #menu nav{position:absolute;right:0;top:calc(100% + 6px);width:230px;direction:rtl;background:var(--soft);border-radius:18px;padding:6px;box-shadow:0 10px 30px #0003}
 #menu button,#menu a{display:block;width:100%;text-align:right;background:none;border:0;border-radius:12px;padding:9px 12px;color:var(--ink);font:300 14px "Readex Pro",system-ui;text-decoration:none;cursor:pointer}
 #about summary{padding:9px 12px;font-size:14px;cursor:pointer;list-style:none}#menu small{padding:6px 12px 2px}#menu p{padding:2px 12px 8px;font-size:12px;color:var(--mute)}
-#hello{text-align:center;margin-top:12vh;font-size:18px}
-#qulla{width:130px}#qulla .body{transform-origin:60px 138px;animation:wake 1.4s cubic-bezier(.3,1.6,.5,1) both,sway 3.5s 1.4s ease-in-out infinite}
-@keyframes wake{0%{transform:translateY(-90px) scale(.7);opacity:0}55%{transform:scale(1.15,.82);opacity:1}100%{transform:none}}
-@keyframes sway{50%{transform:rotate(5deg)}75%{transform:rotate(-4deg)}}
-.s-tea,.s-rab,.x{display:none}[data-s=tea] .s-q,[data-s=rab] .s-q{display:none}[data-s=tea] .s-tea,[data-s=rab] .s-rab,[data-s=wise] .x-wise,[data-s=sleep] .x-sleep{display:inline}[data-s=sleep] .eye{display:none}
-.pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.3) rotate(-25deg)}70%{transform:scale(1.12)}}
-.bow{animation:bow 1s ease-in-out infinite}@keyframes bow{50%{transform:translate(10px,8px)}}.steam{animation:bow 1.6s infinite}
+#hello{text-align:center;margin-top:10vh;font-size:18px}
+#face{width:132px;height:132px;animation:wake 1.4s cubic-bezier(.3,1.6,.5,1) both,sway 3.6s 1.4s ease-in-out infinite}
+@keyframes wake{0%{transform:translateY(-60px) scale(.7);opacity:0}55%{transform:scale(1.1,.86);opacity:1}100%{transform:none}}
+@keyframes sway{50%{transform:rotate(4deg)}75%{transform:rotate(-3deg)}}
 #mute,#hush{border:0;border-radius:20px;background:var(--soft);color:var(--ink);font:300 13px "Readex Pro";padding:8px 16px;margin-top:10px;cursor:pointer}
-#waves{display:none;justify-content:center;align-items:center;gap:5px;height:70px;margin-top:8px}
-#qulla[data-s=sleep]~#waves{display:flex;animation:fade 2s both}@keyframes fade{from{opacity:0}}
 #credit{display:none;margin-top:8px;font-weight:300}#mute:not([hidden])~#credit{display:block}#credit a{color:inherit}
-#waves i{width:4px;height:100%;border-radius:4px;background:linear-gradient(#e3a63a,var(--a));animation:wave 2.8s ease-in-out infinite}
-@keyframes wave{0%,100%{transform:scaleY(.08);opacity:.4}50%{transform:scaleY(var(--h));opacity:1}}
 #line{min-height:2.2em;max-width:22em;margin:14px auto 0;font-size:18px;font-weight:400;line-height:1.9;text-wrap:balance;transition:opacity .35s,transform .35s,filter .35s}
 #line.out{opacity:0;transform:translateY(-8px);filter:blur(6px)}
 #line span{display:block;text-wrap:balance}#line b{display:inline-block;font-weight:inherit;animation:word .6s cubic-bezier(.2,.7,.2,1) both}
@@ -33,8 +26,10 @@ header{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(14px + 
 .place ul{list-style:none;padding:0;margin-top:10px}.place li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #8883;font-size:14px}.place li b{font-weight:400;white-space:nowrap;color:var(--a)}
 .order{display:block;width:100%;margin-top:10px;padding:10px;text-align:center;border:0;border-radius:14px;background:var(--bg);color:var(--a);font:400 14px "Readex Pro";text-decoration:none;cursor:pointer}.order.soft{background:var(--soft)}
 .wait{display:flex;align-items:center;gap:10px;color:var(--mute)}
-.wait svg{width:46px;height:46px;animation:bob 1.1s ease-in-out infinite}.eye{animation:blink 2.4s infinite;transform-origin:center;transform-box:fill-box}
-@keyframes bob{50%{transform:translateY(-4px) rotate(-5deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.wait img{width:44px;height:44px;animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+.say{display:flex;align-items:center;gap:8px;margin:12px 0 4px}.say img{width:28px;height:28px;flex:none}.say p{margin:0}
+.place h2{display:flex;align-items:center;gap:8px}.place h2 img{width:26px;height:26px;flex:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 body::after{content:"";position:fixed;inset:auto 0 0;height:calc(114px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);pointer-events:none}
 #chips{position:fixed;z-index:1;inset:auto 0 calc(74px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;padding:0 12px}#chips[hidden]{display:none}
@@ -43,26 +38,16 @@ form{z-index:1;position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bo
 input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:300 16px "Readex Pro";padding:10px 14px;outline:0}
 form button{width:44px;height:44px;border:0;border-radius:50%;background:var(--a);color:var(--bg);font-size:20px}
 </style></head><body>
-<header><details id="menu"><summary>SHG AI</summary><nav>
+<header><details id="menu"><summary><img class="brand" src="faces/guide.png" alt="" width="26" height="26">SHG AI</summary><nav>
 <button type="button" id="new">محادثة جديدة</button>
 <small>الأقسام</small><button type="button" data-q="عايز أكل">أكل</button><button type="button" data-q="عايز سنتر">دروس</button><button type="button" data-q="عايز شقة">عقارات</button>
 <a href="add.html">أضف نشاط</a>
 <a data-wa="عندي شكوى أو اقتراح لـ SHG AI" target="_blank" rel="noopener">كلّمنا</a>
 <details id="about"><summary>عن SHG AI</summary><p>دليل أنشطة سوهاج: اسأل بكلامك، والطلب بيتم عن طريقنا.</p></details>
 </nav></details></header>
-<div id="hello"><svg id="qulla" viewBox="0 0 120 150" aria-hidden="true">
-<ellipse class="sh" cx="60" cy="142" rx="36" ry="5" fill="#0002"/>
-<g class="body"><g class="s-q"><path d="M47 38h26l-3 22c22 8 32 24 32 42 0 24-20 36-42 36s-42-12-42-36c0-18 10-34 32-42Z" fill="#c4784a"/>
-<path d="M22 98l10-8 10 8 9-8 9 8 9-8 9 8 10-8 10 8" fill="none" stroke="#f3d9b1" stroke-width="3"/>
-<path d="M38 41q0-28 22-28t22 28q-22-6-44 0Z" fill="#f4f1e8" stroke="#b9b4a5"/>
-<g class="eye" fill="#2b1d16"><circle cx="48" cy="76" r="3.5"/><circle cx="72" cy="76" r="3.5"/></g>
-<path d="M50 112q10 9 20 0" fill="none" stroke="#2b1d16" stroke-width="3" stroke-linecap="round"/>
-<g class="x x-wise"><path d="M36 121q24 12 48 0q-6 27-24 27t-24-27Z" fill="#f4f1e8" stroke="#b9b4a5"/><g fill="none" stroke="#2b1d16" stroke-width="2"><circle cx="48" cy="76" r="9"/><circle cx="72" cy="76" r="9"/><path d="M57 76h6"/></g></g>
-<g class="x x-sleep"><path d="M42 75q6 6 12 0M66 75q6 6 12 0" fill="none" stroke="#2b1d16" stroke-width="3" stroke-linecap="round"/><text x="96" y="58" font-size="18" fill="#6d8083">z z</text></g></g>
-<g class="s-tea"><path d="M30 66h56l8 66H22Z" fill="#3d7f8a"/><path d="M28 86L12 72l4-6 14 10M88 74q26 6 2 40" fill="none" stroke="#3d7f8a" stroke-width="8"/><path d="M38 66q20-20 40 0" fill="#2c626b"/><circle cx="58" cy="50" r="5" fill="#e3a63a"/><path class="steam" d="M46 38q-10-10 0-20M66 38q10-10 0-20" fill="none" stroke="#9bb" stroke-width="3"/><g fill="#fff"><circle cx="47" cy="98" r="4"/><circle cx="69" cy="98" r="4"/></g><path d="M48 112q10 9 20 0" fill="none" stroke="#fff" stroke-width="3"/></g>
-<g class="s-rab"><path d="M56 8h8v96h-8Z" fill="#7a4a2a"/><circle cx="60" cy="112" r="28" fill="#a5663a"/><path d="M50 16h20M50 28h20" stroke="#7a4a2a" stroke-width="5"/><path d="M58 14v82M62 14v82" stroke="#f3d9b1"/><path d="M52 96h16" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/><g fill="#2b1d16"><circle cx="48" cy="106" r="3.5"/><circle cx="72" cy="106" r="3.5"/></g><path d="M52 122q8 7 16 0" fill="none" stroke="#2b1d16" stroke-width="3"/><path class="bow" d="M18 96L102 78" stroke="#e3a63a" stroke-width="3"/><text x="90" y="40" font-size="22" fill="#e3a63a">♪</text></g></g></svg>
-<div id="waves" aria-hidden="true"></div><p id="line"></p><button type="button" id="mute" hidden>وقّف النغمة</button><button type="button" id="hush" hidden>اسكت يا قُلّة</button><small id="credit">رباب: <a href="https://commons.wikimedia.org/wiki/File:Emilio_Villalba.-_Rabab._Cantiga_de_Santa_Mar%C3%ADa.webm" target="_blank" rel="noopener">Emilio Villalba</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · مقصوص</small></div>
+<div id="hello"><img id="face" src="faces/guide.png" alt="العمّ صاحب العمامة">
+<p id="line"></p><button type="button" id="mute" hidden>وقّف النغمة</button><button type="button" id="hush" hidden>اسكت يا عمّ</button><small id="credit">رباب: <a href="https://commons.wikimedia.org/wiki/File:Emilio_Villalba.-_Rabab._Cantiga_de_Santa_Mar%C3%ADa.webm" target="_blank" rel="noopener">Emilio Villalba</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · مقصوص</small></div>
 <nav id="chips" aria-label="اقتراحات"><button type="button">جعان</button><button type="button">عايز سنتر</button><button type="button">بدوّر على شقة</button></nav>
 <main id="chat" aria-live="polite"></main>
 <form id="f"><input id="q" placeholder="اسأل بكلامك…" aria-label="سؤالك" autocomplete="off"><button aria-label="إرسال">↑</button></form>
-<script src="tune.js?v=3"></script><script src="engine.js?v=23"></script><script src="menu.js?v=1"></script></body></html>
+<script src="tune.js?v=3"></script><script src="identity.js?v=1"></script><script src="engine.js?v=24"></script><script src="menu.js?v=1"></script></body></html>

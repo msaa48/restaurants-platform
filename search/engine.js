@@ -16,6 +16,8 @@ const STOP=new Set("بعد قبل غدا الغدا عشا العشا نفسي �
 const CITY="سوهاج";
 let DB=[],ctx={words:[]},last=[];
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+// سطر بيتكلم فيه الوش: الحالة (لقى/مفيش/مشكلة) جنب الكلام
+const talk=(st,txt)=>{const d=el("div",null,"say");d.innerHTML=SOHAG.face("guide",st,28);d.append(el("p",txt));return d};
 // كلمات الطلب العامة مش كلمات بحث (ومعاها واو العطف)
 const clean=(ws,type)=>ws.filter(w=>!STOP.has(w)&&!STOP.has(w.replace(/^و/,""))&&!(type&&type!="realestate"&&TYPE[type].test(w)));
 function parse(q){const s=N(q),m=s.match(/(\d+)/),area=AREAS.find(a=>s.includes(N(a)));
@@ -40,7 +42,8 @@ function search(f,any){const res=[];for(const o of DB){
 // رقم واتساب الشركة بصيغة 20XXXXXXXXXX
 const WA="201024976797";
 // شخصية الدليل (من تصميمنا) وعبارات الانتظار
-const FACE='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="15" fill="#c68a5c"/><path d="M8 19Q9 4 24 4T40 19Q24 11 8 19Z" fill="#f4f1e8" stroke="#b9b4a5"/><g class="eye" fill="#1c1c1c"><circle cx="18" cy="25" r="2"/><circle cx="30" cy="25" r="2"/></g><path d="M14 32q5-4 10 0q5-4 10 0q-5 6-10 2q-5 4-10-2Z" fill="#2b1d16"/></svg>';
+// وش الدليل هو اللي بيقول الحالة (هوية SOHAG)
+const face=(st,size)=>SOHAG.face("guide",st,size||44);
 const WAIT=["ثانية يا أبو عمو…","بقلّب في سوهاج حتة حتة…","بسأل عمك اللي عارف كل حاجة…","حاضر من عينيا…","استنى، الشاي على النار…","بلف على الشوارع…"];
 // القاعدة: المطعم يعرض أرخص وجباته وساندوتشاته، من غير إضافات ومشروبات وصواني
 const SIDE=/زياده|حشو|حواف|فرايز|فريت|^بطاطس(?! كريب)|^(ارز|رز) (?!بلبن)/;
@@ -51,7 +54,8 @@ function cheapest(items,words){const by=a=>[...a].sort((x,y)=>(x[1]||1e9)-(y[1]|
  const ok=items.filter(i=>!EXTRA.test(key(i))&&!SIDE.test(N(i[0]))&&!BIG.test(key(i))),meals=ok.filter(i=>MEAL.test(key(i)));
  return by(meals.length?meals:ok.length?ok:items)}
 function card({o,hit}){if(o.t=="restaurants")hit=cheapest(hit,ctx.words||[]);const a=el("div",null,"place"),br=(o.a||"").split("|");
- a.append(el("h2",o.n),el("small",br[0].replace("الفرع الرئيسي:","").trim()+(br.length>1?" · وفروع تانية":"")||"العنوان لسه مش متسجل"));
+ const h2=el("h2");h2.innerHTML=SOHAG.face(SOHAG.forKind(o.t),"idle",26);h2.append(el("span",o.n));
+ a.append(h2,el("small",br[0].replace("الفرع الرئيسي:","").trim()+(br.length>1?" · وفروع تانية":"")||"العنوان لسه مش متسجل"));
  if(o.nv){const r=el("a","بلّغ");r.href="https://wa.me/"+WA+"?text="+encodeURIComponent("بلاغ عن نشاط في SHG AI: "+o.n);r.target="_blank";const n=el("small","⚠️ لسه ما اتأكدناش من النشاط ده · ","warn");n.append(r);a.append(n)}
  if(hit.length){const u=el("ul");for(const i of hit.slice(0,3)){const l=el("li");l.append(el("span",i[0]));if(i[1])l.append(el("b",i[1]+" ج"));u.append(l)}a.append(u)}
  const b=el(WA?"a":"button","اطلب عن طريقنا","order");
@@ -69,14 +73,14 @@ function addLink(kind,text){const a=el("a",text,"order soft");a.href="add.html"+
 function compare(){const d=el("div");for(const x of last.slice(0,2))d.append(card(x));return d}
 let busy=false;const said=[];
 // المقدمة: ترحيب، وبعدين مناغشة، وبعدين شاعر، وبعدين حكيم. تلف طول ما هو مستني
-const HELLO=["عايز إيه من سوهاج؟","أنا مستنيك أهه… قول ومتتكسفش","مالك ساكت إكده يا واد عمي؟","اكتب يا بوي، هو أني هعضّك؟","جعان ولا عيّان ولا بتدوّر على درس؟ انطق","والنبي لتقول، ده أني قاعدلك من صباحية ربنا","إنت مكسوف مني؟ ده أني قُلّة، مش حماتك","طب اشرب بُق ميّه وفكّر على مهلك",
-"طيب اسمع مني بيتين على ما تفتكر…","يا قاعد ساكت ولا سائل\nالقُلّة ملّت من السكات\nقول اللي في بالك يا عاقل\nده العمر ساعات ورا ساعات","يا نيل يا جاري على سوهاج\nسلّم على أهل البلد\nواللي في قلبه سؤال محتاج\nيسأل، ما يتكسفش من حد",
+const HELLO=["عايز إيه من سوهاج؟","أنا مستنيك أهه… قول ومتتكسفش","مالك ساكت إكده يا واد عمي؟","اكتب يا بوي، هو أني هعضّك؟","جعان ولا عيّان ولا بتدوّر على درس؟ انطق","والنبي لتقول، ده أني قاعدلك من صباحية ربنا","إنت مكسوف مني؟ ده أني عمّك، مش حماتك","طب اشرب بُق ميّه وفكّر على مهلك",
+"طيب اسمع مني بيتين على ما تفتكر…","يا قاعد ساكت ولا سائل\nعمّك ملّ من السكات\nقول اللي في بالك يا عاقل\nده العمر ساعات ورا ساعات","يا نيل يا جاري على سوهاج\nسلّم على أهل البلد\nواللي في قلبه سؤال محتاج\nيسأل، ما يتكسفش من حد",
 "ومن حِكَم جدودنا…","اللي يسأل ما يتوهش","الصبر مفتاح الفرج… بس إنت زوّدتها","في التأني السلامة، بس مش للدرجة دي يا بوي","اللي ما يقولش آه، ما حدش يقول له سلامتك","على قد لحافك مد رجليك… وقول ميزانيتك وأني أظبطك",
 "خلاص يا سيدي، أني قاعد. وقت ما تعوزني اكتب"];
 let h=0,timer2;
 // شكل القلة حسب الكلام
 const shape=t=>/بيتين|\n/.test(t)?"rab":/حِكَم|اللي |الصبر|التأني|لحافك/.test(t)?"wise":/اشرب|شاي/.test(t)?"tea":"";
-function morph(k){const v=$("qulla");if((v.dataset.s||"")==k)return;v.dataset.s=k;const g=v.querySelector(".s-q").parentNode;g.animate([{transform:"scale(.3) rotate(-25deg)"},{transform:"scale(1.15)"},{transform:"none"}],500)}
+function morph(k){const v=$("face");if(!v)return;const f=!k||k==="idle"||k==="sleep"||k==="tea"||k==="rab"||k==="wise"?"guide":"guide-"+k;const src="faces/"+f+".png";if(v.getAttribute("src")===src)return;v.src=src;v.animate([{transform:"scale(.86)"},{transform:"scale(1.06)"},{transform:"none"}],480)}
 // الكلام بيظهر كلمة كلمة (مش حرف حرف عشان العربي ما يتقطعش)
 function show(t){const l=$("line"),rows=t.split("\n");let n=0;l.textContent="";l.className=rows.length>1?"poem":"";
  for(const r of rows){const s=el("span");for(const w of r.split(" ")){const b=el("b",w);b.style.animationDelay=n++*.09+"s";s.append(b," ")}l.append(s)}}
@@ -95,11 +99,9 @@ function cut(){if($("mute").hidden)return;quiet();clearTimeout(timer2);timer2=se
 // النغمة تقف بزرارها، ومع الكتابة، ولما الصفحة تستخبى
 function quiet(){stopTune();$("mute").hidden=true}
 $("mute").onclick=cut;$("q").addEventListener("input",cut);document.addEventListener("visibilitychange",()=>{if(document.hidden)cut()});
-// موجات هادية وهي نايمة: أعلى في النص وأهدى في الأطراف
-for(let i=0;i<31;i++){const b=el("i");b.style.setProperty("--h",(.2+.8*Math.sin(Math.PI*(i+1)/32)*(.65+.35*Math.sin(i*.9))).toFixed(2));b.style.animationDelay=-(i*.17)+"s";$("waves").append(b)}
 timer2=setTimeout(hello,900);
 async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet();$("hello").hidden=$("chips").hidden=true;$("q").value="";
- const C=$("chat"),me=el("p",q,"me"),w=el("div",null,"wait"),t=el("span");w.innerHTML=FACE;w.append(t);C.append(me,w);me.scrollIntoView({behavior:"smooth"});
+ const C=$("chat"),me=el("p",q,"me"),w=el("div",null,"wait"),t=el("span");w.innerHTML=face("think",44);w.append(t);C.append(me,w);me.scrollIntoView({behavior:"smooth"});
  let n=Math.random()*WAIT.length|0;const tick=()=>t.textContent=WAIT[n++%WAIT.length];tick();const timer=setInterval(tick,1300);
  const out=el("div");
  try{const local=parse(q),slow=new Promise(r=>setTimeout(r,900));
@@ -114,17 +116,17 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
    else if(g?.action=="pick")out.append(last[g.n-1]?card(last[g.n-1]):el("p","أنهي واحد تقصد؟"));
    else if(g?.action=="compare")out.append(last.length>1?compare():el("p","دوّر الأول، وبعدين أقارنلك."));
    else if(g?.type=="other"&&g.need){const found=await places(g.need),mine=others(g.need);
-    if(found?.length||mine.length)out.append(el("p",g.reply||"دول اللي عندنا:"),...(found||[]).map(place),...mine.map(o=>card({o,hit:o.i})));
-    else out.append(el("p",found?"سلامتك يا غالي… لسه معنديش "+g.need+" متسجل، وسجّلت طلبك.":"ماعرفتش أدوّر دلوقتي، جرّب كمان شوية."),addLink(g.need,"تعرف "+g.need+"؟ ضيفه"));ctx={words:[]};last=[]}
+    if(found?.length||mine.length)out.append(talk("found",g.reply||"دول اللي عندنا:"),...(found||[]).map(place),...mine.map(o=>card({o,hit:o.i})));
+    else out.append(talk(found?"empty":"error",found?"سلامتك يا غالي… لسه معنديش "+g.need+" متسجل، وسجّلت طلبك.":"ماعرفتش أدوّر دلوقتي، جرّب كمان شوية."),addLink(g.need,"تعرف "+g.need+"؟ ضيفه"));ctx={words:[]};last=[]}
    else{let f=local;
     if(g)f={type:g.type||local.type,max:g.max,cheap:g.cheap||local.cheap,area:AREAS.find(x=>g.area&&N(g.area).includes(N(x)))||local.area,words:clean(g.words.map(x=>N(x).replace(/^ال/,"")),g.type||local.type)};
     else if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
     let res=search(f,g&&g.alt);if(!res.length&&g){res=search(local);f=local}ctx=f;last=res.slice(0,4);
-    if(res.length)out.append(el("p",res.loose?"مالقتش طلبك بالظبط، دي أقرب حاجة:":g?.reply||"دول أنسب حاجة لقيتها:"),...last.map(card));
+    if(res.length)out.append(talk(res.loose?"empty":"found",res.loose?"مالقتش طلبك بالظبط، دي أقرب حاجة:":g?.reply||"دول أنسب حاجة لقيتها:"),...last.map(card));
     // مفيش نتيجة: نسأل اللوحة، وهي بتسجل الطلب
     else{const found=f.words.length?await places(f.words.join(" ")):null;
-     if(found?.length)out.append(el("p","دول اللي عندنا:"),...found.map(place));
-     else if(found===null)out.append(el("p","مش قادر أوصل لقاعدة بيانات الأنشطة دلوقتي. جرّب تاني بعد شوية."));else out.append(el("p","ملقتش نتيجة مسجلة للطلب ده. ممكن تضيف النشاط لو تعرفه."),addLink(f.words.join(" "),"أضف نشاط"))}}}
+     if(found?.length)out.append(talk("found","دول اللي عندنا:"),...found.map(place));
+     else if(found===null)out.append(talk("error","مش قادر أوصل لقاعدة بيانات الأنشطة دلوقتي. جرّب تاني بعد شوية."));else out.append(talk("empty","ملقتش نتيجة مسجلة للطلب ده. ممكن تضيف النشاط لو تعرفه."),addLink(f.words.join(" "),"أضف نشاط"))}}}
  }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
 for(const b of $("chips").children)b.onclick=()=>run(b.textContent);
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};

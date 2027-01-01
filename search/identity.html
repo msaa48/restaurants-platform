@@ -1,0 +1,64 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>هوية SHG AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12262a;--mute:#6d8083;--soft:#f1f4f3;--a:#04525f;--bg:#fff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:300 15px/1.9 "Readex Pro",system-ui,sans-serif;padding:0 16px 60px;max-width:640px;margin:auto}
+header{padding:22px 0 6px}
+h1{font-size:20px;font-weight:600;line-height:1.5}
+h2{font-size:14px;font-weight:600;color:var(--a);margin:30px 0 10px}
+p{color:var(--ink)}p.mute{color:var(--mute);font-size:13px}
+.mark{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.mark img{width:44px;height:44px}
+.mark b{font:700 26px/1 system-ui;color:var(--a);letter-spacing:.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px}
+.cell{background:var(--soft);border-radius:18px;padding:12px 8px;text-align:center}
+.cell img{width:84px;height:84px;display:block;margin:0 auto 6px}
+.cell b{display:block;font-weight:600;font-size:13px}
+.cell span{display:block;font-size:11px;color:var(--mute);line-height:1.5}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 0 10px}
+.shots figure{margin:0}
+.shots img{width:100%;border-radius:18px;border:1px solid #0001;display:block}
+.shots figcaption{font-size:11px;color:var(--mute);text-align:center;margin-top:4px}
+code{direction:ltr;unicode-bidi:isolate;font-size:.9em}
+ul{padding-inline-start:18px}li{margin:6px 0;font-size:14px}
+.open{background:#fff8e6;border-radius:16px;padding:12px 16px}
+.open li{font-size:13px}
+</style></head><body>
+<header>
+<h1>هوية SHG AI على نسخة من الريبو</h1>
+<p class="mute">النسخة الأصلية (main) ما اتلمستش. الشغل على فرع منفصل: <code>identity/sohag-characters</code>.</p>
+</header>
+
+<h2>العلامة</h2>
+<div class="mark"><img src="faces/guide.png" alt=""><b>SHG AI</b></div>
+<p class="mute">وش واحد أساسي، والاسم مكتوب بالحروف جنبه. الوش ما بيتهجاش الاسم.</p>
+
+<h2>الوشوش ووظايفها</h2>
+<div class="grid" id="faces"></div>
+<p class="mute">كل وش له وظيفة واحدة. مفيش وشين بيعملوا نفس الشغل.</p>
+
+<h2>الوش كحالة</h2>
+<div class="grid" id="states"></div>
+<p class="mute">نفس الوش بيتغيّر مع اللي بيحصل: بيدوّر، لقى، مفيش نتيجة، حصلت مشكلة.</p>
+
+<h2>شكله في الشات</h2>
+<div class="shots">
+<figure><img src="../docs/identity-preview/hello-390.png" alt=""><figcaption>أول ما يفتح</figcaption></figure>
+<figure><img src="../docs/identity-preview/results-390.png" alt=""><figcaption>نتايج</figcaption></figure>
+<figure><img src="../docs/identity-preview/states-390.png" alt=""><figcaption>الحالات</figcaption></figure>
+<figure><img src="../docs/identity-preview/results-320.png" alt=""><figcaption>شاشة ٣٢٠</figcaption></figure>
+</div>
+
+<h2>اللي محتاج قرارك</h2>
+<div class="open"><ul>
+<li>التعليم والعقارات لسه من غير وش. مخترعتش لهم واحد.</li>
+<li>القُلّة (البراد) اتشال من الشات لأنه بقى شخصية تانية جنب الوش. الكلام اللي كان بيقول «قُلّة» بقى «عمّك».</li>
+<li>في <code>DECISIONS.md</code> سطر قديم: «مفيش وشوش أو شخصيات حقيقية». لو معناه مفيش صور ناس حقيقيين، يبقى تمام؛ لو معناه مفيش وشوش خالص، ده يتغير.</li>
+</ul></div>
+
+<script src="identity.js"></script>
+<script>
+document.getElementById("faces").innerHTML=SOHAG.faces.map(f=>`<div class="cell"><img src="faces/${SOHAG.FACES[f].file}.png" alt=""><b>${SOHAG.FACES[f].name}</b><span>${SOHAG.FACES[f].job}</span></div>`).join("");
+document.getElementById("states").innerHTML=SOHAG.states.map(s=>`<div class="cell"><img src="faces/${SOHAG.STATES[s].file}.png" alt=""><b>${SOHAG.STATES[s].label}</b></div>`).join("");
+</script></body></html>
