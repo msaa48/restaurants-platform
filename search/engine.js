@@ -58,7 +58,7 @@ function card({o,hit}){if(o.t=="restaurants")hit=cheapest(hit,ctx.words||[]);con
  if(WA){b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("طلب من SHG AI — عايز أطلب من "+o.n);b.target="_blank"}else b.onclick=()=>b.textContent="الطلب هيتفعّل قريب";
  a.append(b);return a}
 // نشاط مش في الداتا المحلية: نسأل اللوحة، والطلب بيتسجل هناك
-async function places(need){try{const r=await fetch(PLACES,{method:"POST",body:JSON.stringify({need}),signal:AbortSignal.timeout(9000)}),j=await r.json();return j.ok?j.places:null}catch{return null}}
+async function places(need){try{const r=await fetch(PLACES,{method:"POST",body:JSON.stringify({need}),signal:AbortSignal.timeout(9000)}),j=await r.json();return j.ok&&Array.isArray(j.places)?j.places:null}catch{return null}}
 function place(p){const a=el("div",null,"place");a.append(el("h2",p.name+(p.featured?" · مميز":"")),el("small",[p.area,p.address,p.hours].filter(Boolean).join(" — ")));
  if(p.items.length){const u=el("ul");for(const i of p.items){const l=el("li");l.append(el("span",i));u.append(l)}a.append(u)}
  if(p.offers)a.append(el("small",p.offers));
@@ -124,7 +124,7 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
     // مفيش نتيجة: نسأل اللوحة، وهي بتسجل الطلب
     else{const found=f.words.length?await places(f.words.join(" ")):null;
      if(found?.length)out.append(el("p","دول اللي عندنا:"),...found.map(place));
-     else out.append(el("p",found?"لسه معندناش ده، وسجّلت طلبك.":"لسه معندناش ده. قولهالي بطريقة تانية."))}}}
+     else if(found===null)out.append(el("p","مش قادر أوصل لقاعدة بيانات الأنشطة دلوقتي. جرّب تاني بعد شوية."));else out.append(el("p","ملقتش نتيجة مسجلة للطلب ده. ممكن تضيف النشاط لو تعرفه."),addLink(f.words.join(" "),"أضف نشاط"))}}}
  }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
 for(const b of $("chips").children)b.onclick=()=>run(b.textContent);
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
