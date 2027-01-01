@@ -1,5 +1,12 @@
 // المحرك: الـAI بيشوف السؤال بس، والبحث كله هنا
 const AI="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-parse-test",PLACES="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-places",$=i=>document.getElementById(i);
+// أنشطة الناس: بتظهر بتنبيه لحد ما تتأكد
+const ADD="https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-add";
+async function added(){try{const r=await fetch(ADD,{method:"POST",body:JSON.stringify({action:"list"}),signal:AbortSignal.timeout(6000)}),j=await r.json();
+ return j.rows.map(r=>({t:r.type,c:r.city,n:r.name,k:r.kind,a:r.address,h:"",v:"",x:"",nv:!r.verified,i:r.items.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>[s,0,""])}))}catch{return[]}}
+// نشاط من النوع «other» من إضافات الناس
+function others(need){const w=N(need).split(" ").map(x=>x.replace(/^ال/,"")).filter(x=>x.length>2&&!["دكتور","محل","مركز"].includes(x));
+ return DB.filter(o=>o.t=="other"&&w.some(x=>has(N(o.n+" "+o.k+" "+o.i.map(i=>i[0]).join(" ")),x))).sort((a,b)=>!!a.nv-!!b.nv).slice(0,4)}
 const N=s=>String(s||"").replace(/[\u064B-\u0652ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).toLowerCase();
 const SYN=[["فراخ","دجاج","فرخه"],["لحمه","لحوم","كباب","كفته"],["سمك","اسماك","سي فود","جمبري"],["حلويات","احلي","مسكر","مسكره","مسكرات","تحليه","جاتوه","تورت","كنافه","بسبوسه","رز بلبن","ارز بلبن","وافل","ايس كريم","قشطوطه","وافلز"],["ساندوتش","سندوتش"],["رز","ارز"],["فول","طعميه","فلافل"],["انجليزي","english","لغات"],["المانيه","الماني","deutsch"],["برمجه","كمبيوتر"],["شقه","شقق","عقار","كمبوند","فيلا"]].map(g=>g.map(N));
 const TYPE={restaurants:/مطعم|مطاعم|اكل|وجبه|اكله|جعان|جوعان|طبخ|غدا|عشا|فطار/,education:/سنتر|سناتر|مركز|كورس|درس|دروس|تعليم|اكاديمي/,realestate:/عقار|شقه|شقق|فيلا|كمبوند/};
@@ -27,7 +34,7 @@ function search(f,any){const res=[];for(const o of DB){
  if(!all||any&&!sc)continue;hit=[...new Set(hit.length?hit:o.i)];
  if(f.max){hit=hit.filter(i=>i[1]&&i[1]<=f.max);if(!hit.length)continue}
  if(f.cheap){hit=hit.filter(i=>i[1]).sort((a,b)=>a[1]-b[1]);if(!hit.length)continue}
- res.push({o,hit,sc:sc+(o.a?1:0)+(o.h?1:0),min:Math.min(...hit.map(i=>i[1]||1e9))})}
+ res.push({o,hit,sc:sc+(o.a?1:0)+(o.h?1:0)-(o.nv?2:0),min:Math.min(...hit.map(i=>i[1]||1e9))})}
  if(!res.length&&!any&&f.words.length>1)return Object.assign(search(f,true),{loose:true});
  return res.sort((a,b)=>f.cheap?a.min-b.min:b.sc-a.sc)}
 // رقم واتساب الشركة بصيغة 20XXXXXXXXXX
@@ -45,6 +52,7 @@ function cheapest(items,words){const by=a=>[...a].sort((x,y)=>(x[1]||1e9)-(y[1]|
  return by(meals.length?meals:ok.length?ok:items)}
 function card({o,hit}){if(o.t=="restaurants")hit=cheapest(hit,ctx.words||[]);const a=el("div",null,"place"),br=(o.a||"").split("|");
  a.append(el("h2",o.n),el("small",br[0].replace("الفرع الرئيسي:","").trim()+(br.length>1?" · وفروع تانية":"")||"العنوان لسه مش متسجل"));
+ if(o.nv){const r=el("a","بلّغ");r.href="https://wa.me/"+WA+"?text="+encodeURIComponent("بلاغ عن نشاط في SHG AI: "+o.n);r.target="_blank";const n=el("small","⚠️ لسه ما اتأكدناش من النشاط ده · ","warn");n.append(r);a.append(n)}
  if(hit.length){const u=el("ul");for(const i of hit.slice(0,3)){const l=el("li");l.append(el("span",i[0]));if(i[1])l.append(el("b",i[1]+" ج"));u.append(l)}a.append(u)}
  const b=el(WA?"a":"button","اطلب عن طريقنا","order");
  if(WA){b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("طلب من SHG AI — عايز أطلب من "+o.n);b.target="_blank"}else b.onclick=()=>b.textContent="الطلب هيتفعّل قريب";
@@ -100,8 +108,8 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
    if(g?.action=="chat")out.append(el("p",g.reply||"قول يا كبير، عايز إيه؟"));
    else if(g?.action=="pick")out.append(last[g.n-1]?card(last[g.n-1]):el("p","أنهي واحد تقصد؟"));
    else if(g?.action=="compare")out.append(last.length>1?compare():el("p","دوّر الأول، وبعدين أقارنلك."));
-   else if(g?.type=="other"&&g.need){const found=await places(g.need);
-    if(found?.length)out.append(el("p",g.reply||"دول اللي عندنا:"),...found.map(place));
+   else if(g?.type=="other"&&g.need){const found=await places(g.need),mine=others(g.need);
+    if(found?.length||mine.length)out.append(el("p",g.reply||"دول اللي عندنا:"),...(found||[]).map(place),...mine.map(o=>card({o,hit:o.i})));
     else out.append(el("p",found?"سلامتك يا غالي… لسه معنديش "+g.need+" متسجل، وسجّلت طلبك.":"ماعرفتش أدوّر دلوقتي، جرّب كمان شوية."));ctx={words:[]};last=[]}
    else{let f=local;
     if(g)f={type:g.type||local.type,max:g.max,cheap:g.cheap||local.cheap,area:AREAS.find(x=>g.area&&N(g.area).includes(N(x)))||local.area,words:clean(g.words.map(x=>N(x).replace(/^ال/,"")),g.type||local.type)};
@@ -115,4 +123,5 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
  }finally{clearInterval(timer);w.replaceWith(out);busy=false}}
 for(const b of $("chips").children)b.onclick=()=>run(b.textContent);
 $("f").onsubmit=e=>{e.preventDefault();run($("q").value)};
-fetch("index.json?v=2").then(r=>r.json()).then(d=>DB=d.filter(o=>(o.c||"سوهاج")==CITY));
+const here=d=>d.filter(o=>(o.c||"سوهاج")==CITY);
+fetch("index.json?v=2").then(r=>r.json()).then(d=>{DB=here(d);added().then(x=>DB=DB.concat(here(x)))});

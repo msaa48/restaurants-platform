@@ -1,0 +1,19 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>مراجعة الأنشطة · SHG AI</title>
+<style>:root{color-scheme:light dark;--a:#0b5a63}*{box-sizing:border-box}body{font:300 15px/1.8 "Readex Pro",system-ui,sans-serif;max-width:520px;margin:auto;padding:16px}
+label{display:block;margin-top:12px}input,select,textarea{display:block;width:100%;font:inherit;padding:10px 12px;border:1px solid #8886;border-radius:12px;background:transparent;color:inherit}
+button{font:inherit;padding:10px 18px;border:0;border-radius:12px;background:var(--a);color:#fff;margin:12px 0 0 6px;cursor:pointer}small{display:block;opacity:.7}
+article{border:1px solid #8886;border-radius:16px;padding:14px;margin-top:12px;white-space:pre-line}a{color:inherit}</style></head><body>
+<a href="./">→ رجوع للشات</a>
+<h2>مراجعة الأنشطة</h2>
+<form id="f"><label>كلمة سر اللوحة<input id="pw" type="password" required></label><button>دخول</button></form><p id="msg" role="status"></p><main id="list"></main>
+<script>
+const $=i=>document.getElementById(i);
+async function api(b){const r=await fetch("https://vwscbifnzrntkmkzsnco.supabase.co/functions/v1/shg-add",{method:"POST",body:JSON.stringify({...b,password:$("pw").value})});return r.json()}
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+async function load(){const j=await api({action:"review"});if(!j.ok){$("msg").textContent="كلمة السر غلط أو مفيش اتصال.";return}
+ $("msg").textContent=j.rows.length?"":"مفيش أنشطة لسه.";
+ $("list").replaceChildren(...j.rows.map(o=>{const a=el("article","");a.append(el("b",o.name),el("div",[o.kind,o.address,o.phone,o.items].filter(Boolean).join("\n")),el("small",o.hidden?"مخفي":o.verified?"مؤكد":"لسه ما اتأكدش"));
+  const btn=(t,verified,hidden)=>{const b=el("button",t);b.onclick=async()=>{b.disabled=true;await api({action:"set",id:o.id,verified,hidden});load()};a.append(b)};
+  btn(o.verified?"الغِ التأكيد":"أكّد",!o.verified,false);btn(o.hidden?"أظهر":"اخفي",o.verified,!o.hidden);return a}))}
+$("f").onsubmit=e=>{e.preventDefault();load()};
+</script></body></html>

@@ -15,4 +15,5 @@ Cloudflare Worker اسمه `restaurants-platform` بيعرض ملفات فرع `
 
 ## الأنشطة التانية
 الشات ← `shg-parse-test` ← لو `type=other` ← `shg-places` (من `leads` + `shg_extra`). اللوحة في msaa48/demos/leads.
+- `server/shg-add.ts` (منشورة باسم `shg-add`): إضافة ومراجعة أنشطة الناس، جدول `shg_public` (RLS من غير سياسات).
 - `search/menu.js`: قائمة «SHG AI».

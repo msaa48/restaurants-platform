@@ -29,7 +29,7 @@ header{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(14px + 
 #line.poem{font-size:16px;font-weight:300;line-height:2.2}#line.poem span:nth-child(even){color:var(--a)}#line.poem span:nth-child(2){margin-bottom:10px}
 .me{background:var(--soft);border-radius:18px;padding:8px 16px;width:fit-content;max-width:85%;margin:18px 0 14px}
 .place{margin:12px 0;padding:16px;border-radius:20px;background:var(--soft);animation:word .5s both}
-.place h2{font-size:16px;font-weight:600;line-height:1.6}small{display:block;color:var(--mute);font-size:12px}
+.place h2{font-size:16px;font-weight:600;line-height:1.6}small{display:block;color:var(--mute);font-size:12px}small.warn{color:#b7791f}small.warn a{color:inherit}
 .place ul{list-style:none;padding:0;margin-top:10px}.place li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #8883;font-size:14px}.place li b{font-weight:400;white-space:nowrap;color:var(--a)}
 .order{display:block;width:100%;margin-top:10px;padding:10px;text-align:center;border:0;border-radius:14px;background:var(--bg);color:var(--a);font:400 14px "Readex Pro";text-decoration:none;cursor:pointer}
 .wait{display:flex;align-items:center;gap:10px;color:var(--mute)}
@@ -46,7 +46,7 @@ form button{width:44px;height:44px;border:0;border-radius:50%;background:var(--a
 <header><details id="menu"><summary>SHG AI</summary><nav>
 <button type="button" id="new">محادثة جديدة</button>
 <small>الأقسام</small><button type="button" data-q="عايز أكل">أكل</button><button type="button" data-q="عايز سنتر">دروس</button><button type="button" data-q="عايز شقة">عقارات</button>
-<a data-wa="عايز أسجّل محلي في SHG AI" target="_blank" rel="noopener">سجّل محلك</a>
+<a href="add.html">أضف نشاط</a>
 <a data-wa="عندي شكوى أو اقتراح لـ SHG AI" target="_blank" rel="noopener">كلّمنا</a>
 <details id="about"><summary>عن SHG AI</summary><p>دليل أنشطة سوهاج: اسأل بكلامك، والطلب بيتم عن طريقنا.</p></details>
 </nav></details></header>
@@ -65,4 +65,4 @@ form button{width:44px;height:44px;border:0;border-radius:50%;background:var(--a
 <nav id="chips" aria-label="اقتراحات"><button type="button">جعان</button><button type="button">عايز سنتر</button><button type="button">بدوّر على شقة</button></nav>
 <main id="chat" aria-live="polite"></main>
 <form id="f"><input id="q" placeholder="اسأل بكلامك…" aria-label="سؤالك" autocomplete="off"><button aria-label="إرسال">↑</button></form>
-<script src="tune.js?v=3"></script><script src="engine.js?v=20"></script><script src="menu.js?v=1"></script></body></html>
+<script src="tune.js?v=3"></script><script src="engine.js?v=21"></script><script src="menu.js?v=1"></script></body></html>
