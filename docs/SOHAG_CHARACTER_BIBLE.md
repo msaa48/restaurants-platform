@@ -1,5 +1,5 @@
 # SOHAG Character Bible
-Version: 0.1.0
+Version: 0.2.0
 Status: Working specification — visual canon is based on the supplied reference images; measurements and turnarounds are not yet approved.
 
 ## Purpose
@@ -21,6 +21,9 @@ Use neutral working IDs until the owner approves permanent character names:
 - GIRL_HIJAB: girl wearing a hijab/khimar; dark teal/cream line-art face.
 - GIRL_HAIR: girl with uncovered hair gathered into a ponytail and a bow; dark teal/cream line-art face.
 - ELDER_BEARD: older male character with white beard, wrapped headwear, and layered clothing; expression sheet includes hand gestures. Do not assume a religious title, occupation, or final character name.
+- GIRL_HEADSCARF_FLOWER: girl in a tied headscarf with a flower (REF-04).
+- ELDER_MUSTACHE: bald older man with grey side hair and moustache, glasses in most panels (REF-10, REF-11). Separate from ELDER_BEARD.
+- ELDER_WOMAN: older woman with grey hair in a bun and round glasses (REF-10, REF-11).
 - SOHAG_FACE_MARK: standalone SoHaG face/logo construction; treat as a brand mark reference, not automatically as a character model.
 
 These are visual groupings inferred from the supplied images, not approved character biographies. Do not invent names, personalities, ages, professions, or story roles.
@@ -97,6 +100,13 @@ Existing supplied expression references include variations of joy/smiling, laugh
 - Expressions and hand gestures should follow the elder's own sheet.
 - Do not label him as a sheikh or assign a profession unless the owner confirms it.
 
+### GIRL_HEADSCARF_FLOWER
+- Preserve the tied headscarf, its knot and tail, and the flower placement.
+
+### ELDER_MUSTACHE and ELDER_WOMAN
+- Follow the chosen panel for glasses, clothing, pendant and earrings; these differ between panels.
+- Do not merge ELDER_MUSTACHE with ELDER_BEARD.
+
 ## 7. Non-negotiable negative constraints
 Do not:
 - Redesign, modernize, beautify, age-shift, or gender-shift a character.
@@ -138,4 +148,5 @@ You are the SoHaG Character Artist. Reproduce the existing SoHaG character from 
 - Exact numeric proportions and colour hex values have not yet been measured and approved.
 - Approved 3/4, side, and back turnarounds are not present in the currently indexed set.
 - Transparent clean master cutouts and editable vector source files have not been confirmed.
-- Reference image files still need to be copied into the repository's reference-assets folder so another AI outside this conversation can access them directly.
+- Reference images live in `docs/character-references/`.
+- GIRL_HEADSCARF_FLOWER has no expression sheet yet.
