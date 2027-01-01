@@ -63,6 +63,9 @@ function place(p){const a=el("div",null,"place");a.append(el("h2",p.name+(p.feat
  if(p.items.length){const u=el("ul");for(const i of p.items){const l=el("li");l.append(el("span",i));u.append(l)}a.append(u)}
  if(p.offers)a.append(el("small",p.offers));
  const b=el("a","اطلب عن طريقنا","order");b.href="https://wa.me/"+WA+"?text="+encodeURIComponent("طلب من SHG AI — عايز "+p.name);b.target="_blank";a.append(b);return a}
+// «عاوز أضيف سباك» طلب إضافة مش بحث
+const ADDQ=/(?:^|\s)(?:ا[ضظ]يف|اسجل)(?:\s|$)|^(?:ضيف|سجل)(?:\s|$)/;
+function addLink(kind,text){const a=el("a",text,"order soft");a.href="add.html"+(kind?"?kind="+encodeURIComponent(kind):"");return a}
 function compare(){const d=el("div");for(const x of last.slice(0,2))d.append(card(x));return d}
 let busy=false;const said=[];
 // المقدمة: ترحيب، وبعدين مناغشة، وبعدين شاعر، وبعدين حكيم. تلف طول ما هو مستني
@@ -100,7 +103,9 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
  let n=Math.random()*WAIT.length|0;const tick=()=>t.textContent=WAIT[n++%WAIT.length];tick();const timer=setInterval(tick,1300);
  const out=el("div");
  try{const local=parse(q),slow=new Promise(r=>setTimeout(r,900));
-  if(local.compare){await slow;out.append(el("p",last.length>1?"دول أول اتنين جنب بعض:":"دوّر الأول، وبعدين قولّي قارن."));if(last.length>1)out.append(compare())}
+  const s=N(q);
+  if(ADDQ.test(s)){await slow;const kind=s.split(ADDQ).pop().trim().slice(0,40);out.append(el("p","ماشي يا غالي، ضيفه من هنا:"),addLink(kind,"أضف نشاط"))}
+  else if(local.compare){await slow;out.append(el("p",last.length>1?"دول أول اتنين جنب بعض:":"دوّر الأول، وبعدين قولّي قارن."));if(last.length>1)out.append(compare())}
   else{let g=await ai(q,{ctx:{type:ctx.type,words:ctx.words,area:ctx.area,max:ctx.max},history:said.slice(-4)});await slow;said.push(q);
    // اللي طالب أكل أو درس أو شقة ياخد نتايج، حتى لو الـAI حسبها دردشة
    if(g?.action=="chat"&&local.type)g=null;
@@ -110,7 +115,7 @@ async function run(q){q=q.trim();if(!q||busy||!DB.length)return;busy=true;quiet(
    else if(g?.action=="compare")out.append(last.length>1?compare():el("p","دوّر الأول، وبعدين أقارنلك."));
    else if(g?.type=="other"&&g.need){const found=await places(g.need),mine=others(g.need);
     if(found?.length||mine.length)out.append(el("p",g.reply||"دول اللي عندنا:"),...(found||[]).map(place),...mine.map(o=>card({o,hit:o.i})));
-    else out.append(el("p",found?"سلامتك يا غالي… لسه معنديش "+g.need+" متسجل، وسجّلت طلبك.":"ماعرفتش أدوّر دلوقتي، جرّب كمان شوية."));ctx={words:[]};last=[]}
+    else out.append(el("p",found?"سلامتك يا غالي… لسه معنديش "+g.need+" متسجل، وسجّلت طلبك.":"ماعرفتش أدوّر دلوقتي، جرّب كمان شوية."),addLink(g.need,"تعرف "+g.need+"؟ ضيفه"));ctx={words:[]};last=[]}
    else{let f=local;
     if(g)f={type:g.type||local.type,max:g.max,cheap:g.cheap||local.cheap,area:AREAS.find(x=>g.area&&N(g.area).includes(N(x)))||local.area,words:clean(g.words.map(x=>N(x).replace(/^ال/,"")),g.type||local.type)};
     else if(!f.words.length&&!f.type&&(f.cheap||f.max||f.area))f={...ctx,cheap:f.cheap||ctx.cheap,max:f.max||ctx.max,area:f.area||ctx.area};
