@@ -368,14 +368,15 @@
 
   /* ---------- الماركب ---------- */
 
-  function svgMarkup(id, C) {
+  function svgMarkup(id, C, pose) {
     var g = C.g, P = C.parts;
     var s = '<svg class="shg-mascot" viewBox="' + (g.vb || '0 0 240 240') + '" width="100%" height="100%" role="img" aria-label="' + (C.alt || 'وش SHG AI') + '" xmlns="http://www.w3.org/2000/svg">';
     var lw = g.lipW || 35.5, lh = g.lipH || 22, ld = g.lipD || 8.3, cw = g.clipW || 33.5, ch = g.clipH || 23;
     s += '<defs><clipPath id="' + id + '-mouthclip"><path id="' + id + '-clip" d="' + mouthFillPath(g.faceX, g.mouthY, cw, ch, 3) + '"/></clipPath></defs>';
     s += '<g id="' + id + '-frame"' + ((g.dx || g.dy) ? ' transform="translate(' + (g.dx || 0) + ' ' + (g.dy || 0) + ')"' : '') + '>';
     /* الجسم: مش موجود في الريفيرنس، ده رسم من عندي - مؤقتة */
-    if (C.body) s += C.body.replace(/@/g, id + '-');
+    var bodySrc = (pose && C.bodies && C.bodies[pose]) || C.body;
+    if (bodySrc) s += bodySrc.replace(/@/g, id + '-');
     s += '<g id="' + id + '-root"><g id="' + id + '-head">';
     if (C.back) s += C.back.replace(/@/g, id + '-');
     s += '<path id="' + id + '-face" d="' + P.face + '" fill="' + CREAM + '"/>';
@@ -414,19 +415,39 @@
   }
 
   var CHARS = {};
-  /* BODY_BOY: مفيش جسم في ريفيرنس الشيت - الجسم ده مرسوم من عندي و مؤقتة، مستني موافقة المستخدم */
-  var BODY_BOY = '<g id="@body">' +
-    '<path d="M106 170 L106 232 M134 170 L134 232" fill="none" stroke="#035565" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path d="M106 222 C102 238 74 244 60 256 C51 264 48 276 48 288 L48 408 L192 408 L192 288 C192 276 189 264 180 256 C166 244 138 238 134 222 Z" fill="#FDFBF6" stroke="#035565" stroke-width="4.2" stroke-linejoin="round"/>' +
-    '<path d="M110 224 L120 246 L130 224" fill="none" stroke="#035565" stroke-width="3.4" stroke-linejoin="round"/>' +
-    '<path d="M120 246 L120 408" fill="none" stroke="#035565" stroke-width="2.8"/>' +
-    '<circle cx="120" cy="278" r="2.8" fill="#035565"/><circle cx="120" cy="312" r="2.8" fill="#035565"/>' +
-    '<path d="M74 260 C68 282 66 306 66 330 L66 408" fill="none" stroke="#035565" stroke-width="3" stroke-linecap="round"/>' +
-    '<path d="M166 260 C172 282 174 306 174 330 L174 408" fill="none" stroke="#035565" stroke-width="3" stroke-linecap="round"/>' +
-    '</g>';
+  /* الأجسام: مفيش جسم في ريفيرنس الشيت بتاعنا - الجسم ده مرسوم من عندي على نسب وأوضاع Open Peeps
+     (Peeps_Drawings، CC0) - مؤقتة، مستني موافقة المستخدم. الوش كله بتاعنا ومش متاخد من الباك. */
+  var BI = '#035565', BC = '#FDFBF6';
+  function limb(d, w) {
+    return '<path d="' + d + '" fill="none" stroke="' + BI + '" stroke-width="' + (w + 7) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+           '<path d="' + d + '" fill="none" stroke="' + BC + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  function hand(x, y, r) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 9.5) + '" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.4"/>';
+  }
+  function boyBody(pose) {
+    var s = '<g id="@body">';
+    s += '<path d="M104 168 L104 240 M136 168 L136 240" fill="none" stroke="' + BI + '" stroke-width="3.4" stroke-linecap="round"/>';
+    s += '<path d="M82 344 L120 344 L116 460 L112 540 L92 540 L86 460 Z" fill="' + BI + '"/>';
+    s += '<path d="M120 344 L158 344 L154 460 L148 540 L128 540 L124 460 Z" fill="' + BI + '"/>';
+    s += '<path d="M86 536 C78 546 76 556 78 564 L114 564 C116 554 114 546 110 538 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
+    s += '<path d="M130 538 C126 546 124 554 126 564 L162 564 C164 556 162 546 154 536 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
+    s += '<path d="M104 228 C98 250 80 258 76 276 C72 292 74 314 76 334 L82 356 L158 356 L164 334 C166 314 168 292 164 276 C160 258 142 250 136 228 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="4" stroke-linejoin="round"/>';
+    s += '<path d="M108 232 L120 260 L132 232" fill="none" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
+    s += '<path d="M120 260 L120 356" fill="none" stroke="' + BI + '" stroke-width="2.6"/>';
+    var aL, aR, hL, hR;
+    if (pose === 'B') { aL = 'M84 266 C70 296 78 326 98 336'; hL = [100, 338]; aR = 'M156 266 L172 344 L168 406'; hR = [168, 416]; }
+    else if (pose === 'C') { aL = 'M84 266 L70 344 L74 406'; hL = [74, 416]; aR = 'M156 266 L180 320 L194 296'; hR = [196, 290]; }
+    else { aL = 'M84 266 L70 344 L74 406'; hL = [74, 416]; aR = 'M156 266 L172 344 L168 406'; hR = [168, 416]; }
+    s += '<g id="@armL">' + limb(aL, 14) + hand(hL[0], hL[1], 10) + '</g>';
+    s += '<g id="@armR">' + limb(aR, 14) + hand(hR[0], hR[1], 10) +
+         (pose === 'C' ? '<path d="M196 290 L201 272" stroke="' + BI + '" stroke-width="3.4" stroke-linecap="round" fill="none"/>' : '') + '</g>';
+    s += '</g>';
+    return s;
+  }
   function reg(id, label, geo, parts, extra) {
     var C = { id: id, label: label, g: normGeo(geo), parts: parts || PARTS.boy, alt: 'وش SHG AI' };
-    if (extra) { C.back = extra.back; C.front = extra.front; C.body = extra.body; if (extra.vb) C.g.vb = extra.vb; }
+    if (extra) { C.back = extra.back; C.front = extra.front; C.body = extra.body; if (extra.vb) C.g.vb = extra.vb; C.bodies = extra.bodies; }
     C.states = {};
     for (var k in STATES) C.states[k] = scaleState(STATES[k], C.g.k);
     var mk = C.g.mouthK || 1;
@@ -440,11 +461,18 @@
     return C;
   }
 
+  /* حركة الإيدين مع الحالات: درجات دوران حوالين الكتف - مؤقتة */
+  var ARMS = {
+    idle: { l: 0, r: 0 }, think: { l: 0, r: -7 }, found: { l: -9, r: -9 },
+    empty: { l: 5, r: 5 }, error: { l: 3, r: 3 }, wink: { l: 0, r: -11 },
+    happy: { l: -6, r: -6 }, laugh: { l: -13, r: -13 }, surprise: { l: -17, r: -17 },
+    angry: { l: 7, r: 7 }, sad: { l: 9, r: 9 }, cool: { l: -4, r: -4 }, kiss: { l: 0, r: -5 }
+  };
   function mount(el, opts) {
     opts = opts || {};
     var C = CHARS[opts.character] || CHARS.boy;
     var id = 'shgm' + (++uid);
-    el.innerHTML = svgMarkup(id, C);
+    el.innerHTML = svgMarkup(id, C, opts.pose);
     var g = C.g, S = C.states;
     var $ = function (n) { return el.querySelector('#' + id + '-' + n); };
     var R = {
@@ -459,7 +487,8 @@
       tongue: $('tongue'), lip: $('lip'), mthree: $('mthree'),
       cheekL: $('cheekL'), cheekR: $('cheekR'), tear: $('tear'),
       coolG: $('coolG'),
-      symT: $('symT'), symX: $('symX'), symB: $('symB'), symS: $('symS'), symH: $('symH')
+      symT: $('symT'), symX: $('symX'), symB: $('symB'), symS: $('symS'), symH: $('symH'),
+      armL: $('armL'), armR: $('armR')
     };
     var len = { L: R.eyeLhappy.getTotalLength(), R: R.eyeRhappy.getTotalLength() };
     R.eyeLhappy.setAttribute('stroke-dasharray', len.L);
@@ -467,7 +496,7 @@
 
     var cur = clone(S.idle);
     var tw = { from: clone(cur), to: clone(cur), start: 0, active: false, dur: DUR };
-    var t = 0, state = 'idle', talking = false, enterAt = 0;
+    var t = 0, state = 'idle', talking = false, enterAt = 0, armL = 0, armR = 0;
     var blinkAt = 2200 + Math.random() * 2600, blinkStart = -9999, blinkCur = 0;
 
     function blinkPulse(dt) {
@@ -584,6 +613,7 @@
       R.coolG.setAttribute('opacity', cool.toFixed(3));
       R.symT.setAttribute('opacity', clamp(p.symT, 0, 1).toFixed(3));
       R.symX.setAttribute('opacity', clamp(p.symX, 0, 1).toFixed(3));
+      if (R.armL) { var sw = Math.sin(t * 0.0012) * 1.2; R.armL.setAttribute('transform', 'rotate(' + (armL + sw).toFixed(2) + ' 84 266)'); R.armR.setAttribute('transform', 'rotate(' + (armR - sw).toFixed(2) + ' 156 266)'); }
       R.symB.setAttribute('opacity', clamp(p.symB, 0, 1).toFixed(3));
       R.symS.setAttribute('opacity', clamp(p.symS, 0, 1).toFixed(3));
       R.symH.setAttribute('opacity', clamp(p.symH, 0, 1).toFixed(3));
@@ -597,6 +627,8 @@
       }
       if (state !== 'found' && t > blinkAt) { blinkStart = t; blinkAt = t + 2400 + Math.random() * 3400; }
       blinkCur = blinkPulse(t - blinkStart);
+      var at = ARMS[state] || ARMS.idle, k = Math.min(1, dt * 0.007);
+      armL += (at.l - armL) * k; armR += (at.r - armR) * k;
     }
 
     var raf = null, last = 0;
@@ -608,6 +640,8 @@
       raf = global.requestAnimationFrame(loop);
     }
 
+    /* mount(el,{character,state,pose}) - الحالة الابتدائية */
+    if (opts.state && S[opts.state]) { state = opts.state; cur = clone(S[opts.state]); tw.to = clone(cur); enterAt = t; }
     var still = rm && rm.matches;
     if (still) { render(); } else { raf = global.requestAnimationFrame(loop); }
 
@@ -637,7 +671,7 @@
     return api;
   }
 
-  reg('boy', 'الولد', GEO.boy, PARTS.boy, { body: BODY_BOY, vb: '0 0 240 400' });
+  reg('boy', 'الولد', GEO.boy, PARTS.boy, { body: boyBody('A'), bodies: { A: boyBody('A'), B: boyBody('B'), C: boyBody('C') }, vb: '0 0 240 580' });
   PARTS.girl = PARTS_GIRL;
   reg('girl', 'ديل الحصان', GEO.girl, PARTS_GIRL, null);
   reg('hijab', 'المحجبة', GEO.hijab, PARTS_HIJAB, null);
