@@ -17,8 +17,8 @@
   /* مراكز مقيسة على guide.png (320) ÷ 0.75 = شبكة 240 */
   var G = {
     faceX: 120, mouthY: 159.5,
-    eyeLY: 126, eyeLX: 89, eyeLRX: 12.9, eyeLRY: 12.6,
-    eyeRY: 126, eyeRX: 151.5, eyeRRX: 14, eyeRRY: 12.8,
+    eyeLY: 126, eyeLX: 89, eyeLRX: 13.5, eyeLRY: 13.5,
+    eyeRY: 126.4, eyeRX: 150.5, eyeRRX: 12.6, eyeRRY: 12.9,
     browLY: 108, browLX0: 70, browLX1: 97.5,
     browRY: 108, browRX0: 133, browRX1: 166.5,
     neckX: 120, neckY: 202
@@ -29,31 +29,31 @@
     idle: {
       eye: 1, squint: 0, happy: 0, gx: 0, gy: 0,
       browYL: 0, browYR: 0, browTL: 0, browTR: 0,
-      mw: 34, mdip: 14, mopen: 3, mx: 0,
-      cheek: 1, tear: 0, tilt: 0, sway: 1, noseY: 0, mdy: 0
+      mw: 35.5, mdip: 22, mthick: 8.3, mopen: 3, mx: 0,
+      cheek: 1, tear: 0, tilt: 0, sway: 1, noseY: 0, mdy: 1
     },
     think: {
       eye: 1, squint: 0.10, happy: 0, gx: -3.6, gy: -4.4,
       browYL: -1.5, browYR: -6, browTL: 2, browTR: -10,
-      mw: 14, mdip: 9, mopen: 4, mx: 10, mdy: 6.5,
+      mw: 14, mdip: 9, mthick: 5, mopen: 4, mx: 10, mdy: 6.5,
       cheek: 0.85, tear: 0, tilt: -2.6, sway: 0.5, noseY: 0
     },
     found: {
       eye: 1, squint: 1, happy: 1, gx: 0, gy: 0,
       browYL: -3.5, browYR: -3.5, browTL: -5, browTR: 5,
-      mw: 34, mdip: 14, mopen: 18, mx: 0, mdy: 5.5,
+      mw: 34, mdip: 16, mthick: 6, mopen: 18, mx: 0, mdy: 4,
       cheek: 1.3, tear: 0, tilt: 0, sway: 0.4, noseY: -1
     },
     empty: {
       eye: 1, squint: 0.06, happy: 0, gx: 0, gy: 3.8,
       browYL: -1, browYR: -1, browTL: -14, browTR: 14,
-      mw: 21, mdip: -4, mopen: 3, mx: 0, mdy: 14,
+      mw: 21, mdip: -4, mthick: 5, mopen: 3, mx: 0, mdy: 14,
       cheek: 0.7, tear: 1, tilt: 2.6, sway: 0.6, noseY: 1
     },
     error: {
       eye: 1.13, squint: 0, happy: 0, gx: 0, gy: 0,
       browYL: -8, browYR: -8, browTL: 0, browTR: 0,
-      mw: 12, mdip: 2, mopen: 24, mx: 0,
+      mw: 12, mdip: 2, mthick: 5, mopen: 24, mx: 0,
       cheek: 0.9, tear: 0, tilt: 0, sway: 0.3, noseY: 0, mdy: 7
     }
   };
@@ -103,6 +103,13 @@
     return lipPath(cx, cy, w, dip) + 'C' + (cx + w * 0.75) + ' ' + c + ' ' + (cx - w * 0.75) + ' ' + c + ' ' + (cx - w) + ' ' + cy + 'Z';
   }
 
+  /* البق كشكل هلالي: حد خارجي (dip) وحد داخلي (dip - t) بيتقابلوا في الطرفين */
+  function lipCrescentPath(cx, cy, w, dip, t) {
+    var t2 = t * (dip < 0 ? -1 : 1);
+    var inner = cy + (dip - t2) * 1.33;
+    return lipPath(cx, cy, w, dip) + 'C' + (cx + w * 0.75) + ' ' + inner + ' ' + (cx - w * 0.75) + ' ' + inner + ' ' + (cx - w) + ' ' + cy + 'Z';
+  }
+
   function cheekMarks(side) {
     var s = '';
     for (var i = 0; i < 3; i++) {
@@ -129,21 +136,21 @@
           '<path id="' + id + '-browL" d="M84.4 102.3Q85.8 102.1 88.0 102.2Q90.1 102.3 92.1 102.9Q94.0 103.6 94.9 104.4Q95.8 105.1 96.0 105.1Q96.2 105.1 96.8 105.9Q97.5 106.6 97.8 107.2Q98.0 107.8 98.0 108.1Q98.0 108.5 97.8 108.8Q97.5 109.1 94.2 108.3Q91.0 107.5 89.2 107.4Q87.5 107.3 85.8 107.5Q84.1 107.8 82.9 108.1Q81.8 108.5 79.8 109.4Q77.7 110.3 77.7 110.5Q77.6 110.6 77.2 110.7Q76.9 110.8 76.0 111.6Q75.1 112.3 74.9 112.3Q74.7 112.3 74.5 112.6Q74.2 113.0 74.1 113.0Q73.9 113.0 72.7 114.2Q71.6 115.3 71.0 115.3Q70.4 115.3 70.4 114.6Q70.4 113.8 70.9 112.6Q71.4 111.5 71.6 111.4Q71.7 111.3 72.2 110.4Q72.7 109.5 73.7 108.4Q74.7 107.3 74.9 107.3Q75.1 107.3 75.8 106.5Q76.6 105.8 78.2 104.8Q79.9 103.8 81.5 103.2Q83.1 102.6 84.4 102.3Z" fill="' + INK + '" fill-rule="evenodd"/>' +
           '<path id="' + id + '-browR" d="M149.5 101.5Q151.4 101.3 153.1 101.3Q154.8 101.4 155.9 101.7Q157.1 101.9 158.3 102.3Q159.5 102.8 160.9 103.6Q162.3 104.4 163.1 105.2Q163.8 105.9 164.0 105.9Q164.1 105.9 165.1 107.1Q166.1 108.3 166.8 109.5Q167.5 110.6 167.5 111.4Q167.5 112.1 167.1 112.0Q166.7 111.8 166.4 111.5Q166.1 111.1 166.0 111.1Q165.8 111.1 164.9 110.4Q164.0 109.6 162.1 108.7Q160.3 107.8 157.9 107.2Q155.4 106.6 153.2 106.6Q150.9 106.6 149.6 106.9Q148.2 107.1 146.6 107.7Q144.9 108.3 142.5 109.5Q140.2 110.8 137.9 112.4Q135.5 114.0 134.5 114.1Q133.5 114.2 133.2 113.9Q132.8 113.7 132.7 112.7Q132.7 111.8 133.0 111.1Q133.3 110.3 134.7 108.9Q136.0 107.5 136.2 107.5Q136.3 107.5 136.9 106.9Q137.5 106.3 138.6 105.7Q139.7 105.1 139.8 104.9Q139.9 104.8 141.8 103.9Q143.7 102.9 145.6 102.3Q147.6 101.8 149.5 101.5Z" fill="' + INK + '" fill-rule="evenodd"/>' +
           '<g id="' + id + '-eyeL">' +
-            '<path id="' + id + '-eyeLring" d="' + eyePath(g.eyeLX, g.eyeLY, g.eyeLRX, g.eyeLRY, 1) + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+            '<path id="' + id + '-eyeLring" d="' + eyePath(g.eyeLX, g.eyeLY, g.eyeLRX, g.eyeLRY, 1) + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
             '<g id="' + id + '-eyeLpupil">' +
-              '<circle cx="' + (g.eyeLX + 5.6) + '" cy="' + (g.eyeLY + 0) + '" r="11.4" fill="' + INK + '"/>' +
-              '<circle cx="' + (g.eyeLX + 7.6) + '" cy="' + (g.eyeLY - 5.4) + '" r="3.1" fill="' + CREAM + '"/>' +
-              '<circle cx="' + (g.eyeLX + 1.4) + '" cy="' + (g.eyeLY + 4.2) + '" r="1.6" fill="' + CREAM + '"/>' +
+              '<circle cx="' + (g.eyeLX + 5.6) + '" cy="' + (g.eyeLY - 0.3) + '" r="9.2" fill="' + INK + '"/>' +
+              '<circle cx="' + (g.eyeLX + 6.35) + '" cy="' + (g.eyeLY - 4.65) + '" r="3" fill="' + CREAM + '"/>' +
+              '<circle cx="' + (g.eyeLX + 0.5) + '" cy="' + (g.eyeLY + 4.3) + '" r="1.2" fill="' + CREAM + '"/>' +
             '</g>' +
             '<path id="' + id + '-eyeLhappy" d="' + chevronPath(g.eyeLX, g.eyeLY, 1) + '" fill="none" stroke="' + INK + '" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
           '</g>' +
           '<g id="' + id + '-eyeR">' +
             '<path id="' + id + '-eyeRring" d="' + eyePath(g.eyeRX, g.eyeRY, g.eyeRRX, g.eyeRRY, 1) + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="4.8" stroke-linejoin="round"/>' +
-            '<path id="' + id + '-eyeRtail" d="M162 133 C168 137 173 135 172 129" fill="none" stroke="' + INK + '" stroke-width="4.8" stroke-linecap="round"/>' +
+            '<path id="' + id + '-eyeRtail" d="M158 133 C162.5 138.5 165 140.5 168.5 139.5" fill="none" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
             '<g id="' + id + '-eyeRpupil">' +
-              '<circle cx="' + (g.eyeRX + 4.6) + '" cy="' + (g.eyeRY + 0) + '" r="11.4" fill="' + INK + '"/>' +
-              '<circle cx="' + (g.eyeRX + 3.2) + '" cy="' + (g.eyeRY - 5) + '" r="3.1" fill="' + CREAM + '"/>' +
-              '<circle cx="' + (g.eyeRX - 3.4) + '" cy="' + (g.eyeRY + 4) + '" r="1.6" fill="' + CREAM + '"/>' +
+              '<circle cx="' + (g.eyeRX + 2.8) + '" cy="' + (g.eyeRY - 0.4) + '" r="9.4" fill="' + INK + '"/>' +
+              '<circle cx="' + (g.eyeRX + 4.35) + '" cy="' + (g.eyeRY - 4.7) + '" r="3" fill="' + CREAM + '"/>' +
+              '<circle cx="' + (g.eyeRX - 2.4) + '" cy="' + (g.eyeRY + 4) + '" r="1.5" fill="' + CREAM + '"/>' +
             '</g>' +
             '<path id="' + id + '-eyeRhappy" d="' + chevronPath(g.eyeRX, g.eyeRY, -1) + '" fill="none" stroke="' + INK + '" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
           '</g>' +
@@ -152,7 +159,7 @@
           '<g id="' + id + '-mouth">' +
             '<path id="' + id + '-mouthFill" fill="' + INK + '" opacity="0" d=""/>' +
             '<ellipse id="' + id + '-tongue" cx="120" cy="180" rx="15" ry="6" fill="' + CREAM + '" clip-path="url(#' + id + '-mouthclip)" opacity="0"/>' +
-            '<path id="' + id + '-lipLine" d="' + lipPath(g.faceX, g.mouthY, 33.5, 23) + '" fill="none" stroke="' + INK + '" stroke-width="4.2" stroke-linecap="round"/>' +
+            '<path id="' + id + '-lipLine" d="' + lipCrescentPath(g.faceX, g.mouthY, 35.5, 22, 8.3) + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
             '<path id="' + id + '-lip" d="" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round"/>' +
           '</g>' +
 
@@ -242,8 +249,8 @@
       var mx = G.faceX + p.mx, my = G.mouthY + (p.mdy || 0);
       /* حماية: البق ما يطلعش في المناخير (المناخير بتخلص عند ١٥٩.٥) */
       var peak = my + p.mdip;   /* أعلى نقطة في خط البق */
-      if (peak < 168) my += 168 - peak;
-      R.lipLine.setAttribute('d', lipPath(mx, my, p.mw, p.mdip));
+      if (peak - p.mthick < 167) my += 167 - (peak - p.mthick);
+      R.lipLine.setAttribute('d', lipCrescentPath(mx, my, p.mw, p.mdip, p.mthick));
       var fillD = mouthFillPath(mx, my, p.mw, p.mdip, mopen);
       R.mouthFill.setAttribute('d', fillD);
       R.clip.setAttribute('d', fillD);
@@ -256,8 +263,9 @@
 
       var under = my + p.mdip + mopen + 2, uw = p.mw * 0.5;
       R.lip.setAttribute('d', 'M' + (mx - uw) + ' ' + under + 'Q' + mx + ' ' + (under + 6) + ' ' + (mx + uw) + ' ' + under);
-      var closed = clamp(1 - (mopen - 6) / 6, 0, 1).toFixed(3);
-      R.lip.setAttribute('opacity', closed);
+      var closed = clamp(1 - (mopen - 6) / 6, 0, 1);
+      R.lipLine.setAttribute('fill-opacity', closed.toFixed(3));
+      R.lip.setAttribute('opacity', (1 - closed).toFixed(3));
 
       R.cheekL.setAttribute('opacity', clamp(p.cheek, 0, 1).toFixed(3));
       R.cheekR.setAttribute('opacity', clamp(p.cheek, 0, 1).toFixed(3));
