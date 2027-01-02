@@ -425,24 +425,53 @@
   function hand(x, y, r) {
     return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 9.5) + '" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.4"/>';
   }
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية مستقيمة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية مستقيمة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية مستقيمة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية مستقيمة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
+  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
+     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
   function boyBody(pose) {
     var s = '<g id="@body">';
-    s += '<path d="M104 168 L104 240 M136 168 L136 240" fill="none" stroke="' + BI + '" stroke-width="3.4" stroke-linecap="round"/>';
-    s += '<path d="M82 344 L120 344 L116 460 L112 540 L92 540 L86 460 Z" fill="' + BI + '"/>';
-    s += '<path d="M120 344 L158 344 L154 460 L148 540 L128 540 L124 460 Z" fill="' + BI + '"/>';
-    s += '<path d="M86 536 C78 546 76 556 78 564 L114 564 C116 554 114 546 110 538 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
-    s += '<path d="M130 538 C126 546 124 554 126 564 L162 564 C164 556 162 546 154 536 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
-    s += '<path d="M104 228 C98 250 80 258 76 276 C72 292 74 314 76 334 L82 356 L158 356 L164 334 C166 314 168 292 164 276 C160 258 142 250 136 228 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="4" stroke-linejoin="round"/>';
-    s += '<path d="M108 232 L120 260 L132 232" fill="none" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
-    s += '<path d="M120 260 L120 356" fill="none" stroke="' + BI + '" stroke-width="2.6"/>';
-    var aL, aR, hL, hR;
-    if (pose === 'B') { aL = 'M84 266 C70 296 78 326 98 336'; hL = [100, 338]; aR = 'M156 266 L172 344 L168 406'; hR = [168, 416]; }
-    else if (pose === 'C') { aL = 'M84 266 L70 344 L74 406'; hL = [74, 416]; aR = 'M156 266 L180 320 L194 296'; hR = [196, 290]; }
-    else { aL = 'M84 266 L70 344 L74 406'; hL = [74, 416]; aR = 'M156 266 L172 344 L168 406'; hR = [168, 416]; }
-    s += '<g id="@armL">' + limb(aL, 14) + hand(hL[0], hL[1], 10) + '</g>';
-    s += '<g id="@armR">' + limb(aR, 14) + hand(hR[0], hR[1], 10) +
-         (pose === 'C' ? '<path d="M196 290 L201 272" stroke="' + BI + '" stroke-width="3.4" stroke-linecap="round" fill="none"/>' : '') + '</g>';
-    s += '</g>';
+    s += '<path d="M84 548 C78 558 77 567 80 571 L112 571 C114 563 112 552 108 546 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
+    s += '<path d="M132 546 C128 552 126 563 128 571 L160 571 C163 567 162 558 156 548 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
+    s += '<path d="M100 186 L100 224 M140 186 L140 224" fill="none" stroke="' + BI + '" stroke-width="3.4" stroke-linecap="round"/>';
+    s += '<path d="M100 220 C97 227 90 231 80 235 C64 242 54 250 50 262 C46 290 42 316 41 332 L67 336 C65 400 62 470 57 556 C84 562 156 562 183 556 C178 470 175 400 173 336 L199 332 C198 316 194 290 190 262 C186 250 176 242 160 235 C150 231 143 227 140 220 C138 230 130 234 120 234 C110 234 102 230 100 220 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="4" stroke-linejoin="round"/>';
+    s += '<g id="@armL"><path d="M42 324 L68 328" fill="none" stroke="' + BI + '" stroke-width="3.0" stroke-linecap="round"/><path d="M51 332 C48 342 48 352 52 358 C56 363 64 363 68 358 C72 352 72 342 69 332 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.4" stroke-linejoin="round"/></g>';
+    s += '<g id="@armR"><path d="M198 324 L172 328" fill="none" stroke="' + BI + '" stroke-width="3.0" stroke-linecap="round"/><path d="M189 332 C192 342 192 352 188 358 C184 363 176 363 172 358 C168 352 168 342 171 332 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.4" stroke-linejoin="round"/></g>';
+    s += '<path d="M106 222 C108 228 113 231 120 231 C127 231 132 228 134 222 L134 326 L106 326 Z" fill="none" stroke="' + BI + '" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += '<path d="M103.0 238 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5" fill="none" stroke="' + BI + '" stroke-width="1.8" stroke-linecap="round"/>';
+    s += '<path d="M137.0 238 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5 q-2.2 3.2 0 6.5 q2.2 3.2 0 6.5" fill="none" stroke="' + BI + '" stroke-width="1.8" stroke-linecap="round"/>';
+    s += '<circle cx="114" cy="256" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="126" cy="256" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="114" cy="272" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="126" cy="272" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="114" cy="288" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="126" cy="288" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="114" cy="304" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="126" cy="304" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="114" cy="320" r="2.7" fill="' + BI + '"/>';
+    s += '<circle cx="126" cy="320" r="2.7" fill="' + BI + '"/>';
+    s += '<path d="M92 350 C88 410 86 480 82 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<path d="M103 356 C101 420 100 486 99 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<path d="M137 356 C139 420 140 486 141 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<path d="M148 350 C152 408 154 476 157 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<path d="M66 404 C63 452 60 506 58 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<path d="M174 404 C177 452 180 506 182 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<path d="M71 428 C76 433 84 433 89 428 M71 428 C71 446 71 454 73 461 C78 466 82 466 87 461 C89 454 89 446 89 428" fill="none" stroke="' + BI + '" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<path d="M164 408 L164 456 M168 408 L168 454" fill="none" stroke="' + BI + '" stroke-width="2.8" stroke-linecap="round"/>';
     return s;
   }
   function reg(id, label, geo, parts, extra) {
@@ -615,7 +644,7 @@
       R.coolG.setAttribute('opacity', cool.toFixed(3));
       R.symT.setAttribute('opacity', clamp(p.symT, 0, 1).toFixed(3));
       R.symX.setAttribute('opacity', clamp(p.symX, 0, 1).toFixed(3));
-      if (R.armL) { var sw = Math.sin(t * 0.0012) * 1.6; R.armL.setAttribute('transform', 'translate(0 ' + armDy.toFixed(2) + ') rotate(' + (armL + sw).toFixed(2) + ' 84 266)'); R.armR.setAttribute('transform', 'translate(0 ' + armDy.toFixed(2) + ') rotate(' + (armR - sw).toFixed(2) + ' 156 266)'); }
+      if (R.armL) { var sw = Math.sin(t * 0.0012) * 1.6; R.armL.setAttribute('transform', 'translate(0 ' + armDy.toFixed(2) + ') rotate(' + (armL + sw).toFixed(2) + ' 68 258)'); R.armR.setAttribute('transform', 'translate(0 ' + armDy.toFixed(2) + ') rotate(' + (armR - sw).toFixed(2) + ' 172 258)'); }
       R.symB.setAttribute('opacity', clamp(p.symB, 0, 1).toFixed(3));
       R.symS.setAttribute('opacity', clamp(p.symS, 0, 1).toFixed(3));
       R.symH.setAttribute('opacity', clamp(p.symH, 0, 1).toFixed(3));
