@@ -16,6 +16,7 @@ h1{font-size:19px;font-weight:600;line-height:1.5}
 .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 button{font:400 13.5px "Readex Pro";color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:9px 14px;cursor:pointer}
 button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.soon{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .row button{font-size:12.5px;padding:7px 12px}
 h2{font-size:14px;font-weight:600;margin:24px 0 10px}
@@ -51,12 +52,29 @@ h2{font-size:14px;font-weight:600;margin:24px 0 10px}
   <div id="big"></div>
   <div class="brand">SHG AI</div>
   <div id="stateName">مستني</div>
+  <div class="btns" id="chars">
+    <button type="button" data-c="boy" aria-pressed="true">الولد</button>
+    <button type="button" class="soon" disabled>ديل الحصان · لسه</button>
+    <button type="button" class="soon" disabled>المحجبة · لسه</button>
+    <button type="button" class="soon" disabled>الإيشارب · لسه</button>
+    <button type="button" class="soon" disabled>الجد · لسه</button>
+    <button type="button" class="soon" disabled>الجدة · لسه</button>
+    <button type="button" class="soon" disabled>الشيخ · لسه</button>
+  </div>
   <div class="btns" id="states">
     <button type="button" data-s="idle" aria-pressed="true">مستني</button>
     <button type="button" data-s="think" aria-pressed="false">بيدوّر</button>
     <button type="button" data-s="found" aria-pressed="false">لقى</button>
     <button type="button" data-s="empty" aria-pressed="false">مفيش نتيجة</button>
     <button type="button" data-s="error" aria-pressed="false">حصلت مشكلة</button>
+    <button type="button" data-s="wink" aria-pressed="false">بيغمز</button>
+    <button type="button" data-s="happy" aria-pressed="false">مبسوط</button>
+    <button type="button" data-s="laugh" aria-pressed="false">بيضحك</button>
+    <button type="button" data-s="surprise" aria-pressed="false">متفاجئ</button>
+    <button type="button" data-s="angry" aria-pressed="false">متعصب</button>
+    <button type="button" data-s="sad" aria-pressed="false">زعلان</button>
+    <button type="button" data-s="cool" aria-pressed="false">كول</button>
+    <button type="button" data-s="kiss" aria-pressed="false">بيبوس</button>
   </div>
   <div class="row">
     <button type="button" id="auto" aria-pressed="false">دوّر الحالات لوحده</button>
@@ -88,21 +106,26 @@ h2{font-size:14px;font-weight:600;margin:24px 0 10px}
   <b>اللي لسه خشن:</b> الوش إعادة رسم بالخطوط على نفس المرجع، مش تحويل للصورة نفسها. العمامة والخدود قريبين من الأصل مش مطابقين بالمللي. الوشوش الأربعة التانية لسه صور ثابتة.
 </div>
 
-<script src="mascot.js?v=1"></script>
+<script src="mascot.js?v=2"></script>
 <script>
 (function(){
-  var names = {idle:'مستني',think:'بيدوّر',found:'لقى',empty:'مفيش نتيجة',error:'حصلت مشكلة'};
-  var big = SOHAGMascot.mount(document.getElementById('big'));
-  var cmp = SOHAGMascot.mount(document.getElementById('cmp'));
+  var names = {idle:'مستني',think:'بيدوّر',found:'لقى',empty:'مفيش نتيجة',error:'حصلت مشكلة',
+    wink:'بيغمز',happy:'مبسوط',laugh:'بيضحك',surprise:'متفاجئ',angry:'متعصب',sad:'زعلان',cool:'كول',kiss:'بيبوس'};
+  var q = new URLSearchParams(location.search);
+  var char = q.get('character') || 'boy';
+
+  var big = SOHAGMascot.mount(document.getElementById('big'), {character: char});
+  var cmp = SOHAGMascot.mount(document.getElementById('cmp'), {character: char});
   var smalls = [['s132',132],['s64',64],['s44',44],['s28',28]].map(function(p){
     var el = document.getElementById(p[0]);
     el.style.width = el.style.height = p[1] + 'px';
-    return SOHAGMascot.mount(el);
+    return SOHAGMascot.mount(el, {character: char});
   });
-  document.getElementById('exploded').innerHTML = SOHAGMascot.svg();
+  document.getElementById('exploded').innerHTML = SOHAGMascot.svg(char);
 
   var nameEl = document.getElementById('stateName');
   var btns = [].slice.call(document.querySelectorAll('#states button'));
+  var chips = [].slice.call(document.querySelectorAll('#chars button[data-c]'));
   function apply(s){
     big.set(s); cmp.set(s);
     smalls.forEach(function(m){ m.set(s); });
@@ -110,12 +133,16 @@ h2{font-size:14px;font-weight:600;margin:24px 0 10px}
     btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.s === s)); });
   }
   btns.forEach(function(b){ b.onclick = function(){ stopAuto(); apply(b.dataset.s); }; });
+  chips.forEach(function(b){ b.onclick = function(){
+    if (b.dataset.c === char) return;
+    location.search = '?character=' + b.dataset.c;
+  }; });
 
-  var order = ['idle','think','found','idle','empty','error','idle'];
+  var order = ['idle','think','found','idle','empty','error','idle','wink','happy','laugh','surprise','angry','sad','cool','kiss','idle'];
   var timer = null, i = 0, autoBtn = document.getElementById('auto');
   function startAuto(){
     autoBtn.setAttribute('aria-pressed','true'); i = 0; apply(order[0]);
-    timer = setInterval(function(){ i = (i+1) % order.length; apply(order[i]); }, 2000);
+    timer = setInterval(function(){ i = (i+1) % order.length; apply(order[i]); }, 1800);
   }
   function stopAuto(){ if(timer){ clearInterval(timer); timer = null; } autoBtn.setAttribute('aria-pressed','false'); }
   autoBtn.onclick = function(){ timer ? stopAuto() : startAuto(); };
@@ -127,7 +154,6 @@ h2{font-size:14px;font-weight:600;margin:24px 0 10px}
   document.getElementById('blink').onclick = function(){ big.blink(); };
 
   /* خطاف للتصوير والاختبار: ?state=found&t=180 يوقف الزمن عند ١٨٠ مللي من الانتقال */
-  var q = new URLSearchParams(location.search);
   if (q.get('state')) {
     var s = q.get('state'), t = parseInt(q.get('t') || '0', 10);
     stopAuto(); big.seek(s, t);
