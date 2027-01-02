@@ -463,10 +463,11 @@
 
   /* حركة الإيدين مع الحالات: درجات دوران حوالين الكتف - مؤقتة */
   var ARMS = {
-    idle: { l: 0, r: 0 }, think: { l: 0, r: -7 }, found: { l: -9, r: -9 },
-    empty: { l: 5, r: 5 }, error: { l: 3, r: 3 }, wink: { l: 0, r: -11 },
-    happy: { l: -6, r: -6 }, laugh: { l: -13, r: -13 }, surprise: { l: -17, r: -17 },
-    angry: { l: 7, r: 7 }, sad: { l: 9, r: 9 }, cool: { l: -4, r: -4 }, kiss: { l: 0, r: -5 }
+    idle: { l: 0, r: 0, dy: 0 }, think: { l: -2, r: -9, dy: 0 }, found: { l: 15, r: 15, dy: -7 },
+    empty: { l: 7, r: 7, dy: 2 }, error: { l: 5, r: 5, dy: 0 }, wink: { l: 0, r: -12, dy: 0 },
+    happy: { l: 11, r: 11, dy: -5 }, laugh: { l: 18, r: 18, dy: -9 }, surprise: { l: 24, r: 24, dy: -13 },
+    angry: { l: -3, r: -3, dy: 3 }, sad: { l: -5, r: -5, dy: 6 }, cool: { l: 8, r: 8, dy: -3 },
+    kiss: { l: 0, r: -7, dy: 0 }
   };
   function mount(el, opts) {
     opts = opts || {};
@@ -496,7 +497,8 @@
 
     var cur = clone(S.idle);
     var tw = { from: clone(cur), to: clone(cur), start: 0, active: false, dur: DUR };
-    var t = 0, state = 'idle', talking = false, enterAt = 0, armL = 0, armR = 0;
+    var t = 0, state = 'idle', talking = false, enterAt = 0, armL = 0, armR = 0, armDy = 0;
+    var armFrom = null;
     var blinkAt = 2200 + Math.random() * 2600, blinkStart = -9999, blinkCur = 0;
 
     function blinkPulse(dt) {
@@ -613,7 +615,7 @@
       R.coolG.setAttribute('opacity', cool.toFixed(3));
       R.symT.setAttribute('opacity', clamp(p.symT, 0, 1).toFixed(3));
       R.symX.setAttribute('opacity', clamp(p.symX, 0, 1).toFixed(3));
-      if (R.armL) { var sw = Math.sin(t * 0.0012) * 1.2; R.armL.setAttribute('transform', 'rotate(' + (armL + sw).toFixed(2) + ' 84 266)'); R.armR.setAttribute('transform', 'rotate(' + (armR - sw).toFixed(2) + ' 156 266)'); }
+      if (R.armL) { var sw = Math.sin(t * 0.0012) * 1.6; R.armL.setAttribute('transform', 'translate(0 ' + armDy.toFixed(2) + ') rotate(' + (armL + sw).toFixed(2) + ' 84 266)'); R.armR.setAttribute('transform', 'translate(0 ' + armDy.toFixed(2) + ') rotate(' + (armR - sw).toFixed(2) + ' 156 266)'); }
       R.symB.setAttribute('opacity', clamp(p.symB, 0, 1).toFixed(3));
       R.symS.setAttribute('opacity', clamp(p.symS, 0, 1).toFixed(3));
       R.symH.setAttribute('opacity', clamp(p.symH, 0, 1).toFixed(3));
@@ -628,7 +630,7 @@
       if (state !== 'found' && t > blinkAt) { blinkStart = t; blinkAt = t + 2400 + Math.random() * 3400; }
       blinkCur = blinkPulse(t - blinkStart);
       var at = ARMS[state] || ARMS.idle, k = Math.min(1, dt * 0.007);
-      armL += (at.l - armL) * k; armR += (at.r - armR) * k;
+      armL += (at.l - armL) * k; armR += (at.r - armR) * k; armDy += ((at.dy || 0) - armDy) * k;
     }
 
     var raf = null, last = 0;
@@ -659,10 +661,16 @@
       blink: function () { blinkStart = t; if (still) { blinkCur = 1; render(); } return api; },
       talk: function (on) { talking = !!on; if (still) render(); return api; },
       seek: function (name, ms) {
+        armFrom = { l: armL, r: armR, dy: armDy };
         tw.from = clone(cur); tw.to = clone(S[name] || S.idle);
         tw.start = t - (ms || 0); tw.active = true; state = name; enterAt = t - (ms || 0);
         blinkCur = 0; blinkStart = -9999;
-        step(0); render();
+        step(0);
+        var at2 = ARMS[name] || ARMS.idle, f = clamp((ms || 0) / DUR, 0, 1);
+        armL = armFrom.l + (at2.l - armFrom.l) * f;
+        armR = armFrom.r + (at2.r - armFrom.r) * f;
+        armDy = armFrom.dy + ((at2.dy || 0) - armFrom.dy) * f;
+        render();
         if (raf) { global.cancelAnimationFrame(raf); raf = null; }
         return api;
       },
