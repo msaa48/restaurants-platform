@@ -374,6 +374,8 @@
     var lw = g.lipW || 35.5, lh = g.lipH || 22, ld = g.lipD || 8.3, cw = g.clipW || 33.5, ch = g.clipH || 23;
     s += '<defs><clipPath id="' + id + '-mouthclip"><path id="' + id + '-clip" d="' + mouthFillPath(g.faceX, g.mouthY, cw, ch, 3) + '"/></clipPath></defs>';
     s += '<g id="' + id + '-frame"' + ((g.dx || g.dy) ? ' transform="translate(' + (g.dx || 0) + ' ' + (g.dy || 0) + ')"' : '') + '>';
+    /* الجسم: مش موجود في الريفيرنس، ده رسم من عندي - مؤقتة */
+    if (C.body) s += C.body.replace(/@/g, id + '-');
     s += '<g id="' + id + '-root"><g id="' + id + '-head">';
     if (C.back) s += C.back.replace(/@/g, id + '-');
     s += '<path id="' + id + '-face" d="' + P.face + '" fill="' + CREAM + '"/>';
@@ -412,9 +414,19 @@
   }
 
   var CHARS = {};
+  /* BODY_BOY: مفيش جسم في ريفيرنس الشيت - الجسم ده مرسوم من عندي و مؤقتة، مستني موافقة المستخدم */
+  var BODY_BOY = '<g id="@body">' +
+    '<path d="M106 172 L106 216 M134 172 L134 216" fill="none" stroke="#035565" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M106 208 C102 224 74 230 60 242 C51 250 48 262 48 274 L48 408 L192 408 L192 274 C192 262 189 250 180 242 C166 230 138 224 134 208 Z" fill="#FDFBF6" stroke="#035565" stroke-width="4.2" stroke-linejoin="round"/>' +
+    '<path d="M110 210 L120 232 L130 210" fill="none" stroke="#035565" stroke-width="3.4" stroke-linejoin="round"/>' +
+    '<path d="M120 232 L120 408" fill="none" stroke="#035565" stroke-width="2.8"/>' +
+    '<circle cx="120" cy="264" r="2.8" fill="#035565"/><circle cx="120" cy="298" r="2.8" fill="#035565"/>' +
+    '<path d="M74 246 C68 268 66 292 66 316 L66 408" fill="none" stroke="#035565" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M166 246 C172 268 174 292 174 316 L174 408" fill="none" stroke="#035565" stroke-width="3" stroke-linecap="round"/>' +
+    '</g>';
   function reg(id, label, geo, parts, extra) {
     var C = { id: id, label: label, g: normGeo(geo), parts: parts || PARTS.boy, alt: 'وش SHG AI' };
-    if (extra) { C.back = extra.back; C.front = extra.front; }
+    if (extra) { C.back = extra.back; C.front = extra.front; C.body = extra.body; if (extra.vb) C.g.vb = extra.vb; }
     C.states = {};
     for (var k in STATES) C.states[k] = scaleState(STATES[k], C.g.k);
     var mk = C.g.mouthK || 1;
@@ -625,7 +637,7 @@
     return api;
   }
 
-  reg('boy', 'الولد', GEO.boy, PARTS.boy, null);
+  reg('boy', 'الولد', GEO.boy, PARTS.boy, { body: BODY_BOY, vb: '0 0 240 400' });
   PARTS.girl = PARTS_GIRL;
   reg('girl', 'ديل الحصان', GEO.girl, PARTS_GIRL, null);
   reg('hijab', 'المحجبة', GEO.hijab, PARTS_HIJAB, null);
