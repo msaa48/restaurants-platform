@@ -18,7 +18,7 @@
   var G = {
     faceX: 120, mouthY: 159.5,
     eyeLY: 126, eyeLX: 89, eyeLRX: 13.5, eyeLRY: 13.5,
-    eyeRY: 126.4, eyeRX: 150.5, eyeRRX: 12.6, eyeRRY: 12.9,
+    eyeRY: 125.6, eyeRX: 149.3, eyeRRX: 13.2, eyeRRY: 12.4,
     browLY: 108, browLX0: 70, browLX1: 97.5,
     browRY: 108, browRX0: 133, browRX1: 166.5,
     neckX: 120, neckY: 202
@@ -29,31 +29,31 @@
     idle: {
       eye: 1, squint: 0, happy: 0, gx: 0, gy: 0,
       browYL: 0, browYR: 0, browTL: 0, browTR: 0,
-      mw: 35.5, mdip: 22, mthick: 8.3, mopen: 3, mx: 0,
+      mw: 35.5, mdip: 22, mthick: 8.3, mc: 0.75, mrot: 0, mopen: 3, mx: 0,
       cheek: 1, tear: 0, tilt: 0, sway: 1, noseY: 0, mdy: 1
     },
     think: {
       eye: 1, squint: 0.10, happy: 0, gx: -3.6, gy: -4.4,
-      browYL: -1.5, browYR: -6, browTL: 2, browTR: -10,
-      mw: 14, mdip: 9, mthick: 5, mopen: 4, mx: 10, mdy: 6.5,
+      browYL: -2, browYR: -7, browTL: 4, browTR: -14,
+      mw: 14, mdip: 10, mthick: 3.4, mc: 0.75, mopen: 4, mx: 12, mdy: 6, mrot: -18,
       cheek: 0.85, tear: 0, tilt: -2.6, sway: 0.5, noseY: 0
     },
     found: {
       eye: 1, squint: 1, happy: 1, gx: 0, gy: 0,
       browYL: -3.5, browYR: -3.5, browTL: -5, browTR: 5,
-      mw: 34, mdip: 16, mthick: 6, mopen: 18, mx: 0, mdy: 4,
+      mw: 36.5, mdip: 16, mthick: 6, mc: 0.75, mrot: 0, mopen: 21, mx: 0, mdy: 1,
       cheek: 1.3, tear: 0, tilt: 0, sway: 0.4, noseY: -1
     },
     empty: {
       eye: 1, squint: 0.06, happy: 0, gx: 0, gy: 3.8,
-      browYL: -1, browYR: -1, browTL: -14, browTR: 14,
-      mw: 21, mdip: -4, mthick: 5, mopen: 3, mx: 0, mdy: 14,
+      browYL: 1, browYR: 1, browTL: -24, browTR: 24,
+      mw: 24, mdip: -16, mthick: 4.6, mc: 0.75, mrot: 0, mopen: 3, mx: 0, mdy: 25.5,
       cheek: 0.7, tear: 1, tilt: 2.6, sway: 0.6, noseY: 1
     },
     error: {
-      eye: 1.13, squint: 0, happy: 0, gx: 0, gy: 0,
-      browYL: -8, browYR: -8, browTL: 0, browTR: 0,
-      mw: 12, mdip: 2, mthick: 5, mopen: 24, mx: 0,
+      eye: 1.07, squint: 0, happy: 0, gx: 0, gy: 0,
+      browYL: -5, browYR: -5, browTL: -6, browTR: 6,
+      mw: 10.5, mdip: -11, mthick: 5, mc: 1, mrot: 0, mopen: 22, mx: 1.5, mdy: 24,
       cheek: 0.9, tear: 0, tilt: 0, sway: 0.3, noseY: 0, mdy: 7
     }
   };
@@ -93,21 +93,23 @@
   }
 
   /* خط الشفّة: dip = نزلة البق الحقيقية في النص */
-  function lipPath(cx, cy, w, dip) {
-    var c = cy + dip * 1.33;
-    return 'M' + (cx - w) + ' ' + cy + 'C' + (cx - w * 0.75) + ' ' + c + ' ' + (cx + w * 0.75) + ' ' + c + ' ' + (cx + w) + ' ' + cy;
+  /* mc = مكان نقط التحكم أفقياً: 0.75 = البق العادي، 1 = طرف مدوّر (بيضة) */
+  function lipPath(cx, cy, w, dip, mc) {
+    var c = cy + dip * 1.33, m = (mc === undefined ? 0.75 : mc);
+    return 'M' + (cx - w) + ' ' + cy + 'C' + (cx - w * m) + ' ' + c + ' ' + (cx + w * m) + ' ' + c + ' ' + (cx + w) + ' ' + cy;
   }
 
-  function mouthFillPath(cx, cy, w, dip, open) {
-    var c = cy + (dip + open) * 1.33;
-    return lipPath(cx, cy, w, dip) + 'C' + (cx + w * 0.75) + ' ' + c + ' ' + (cx - w * 0.75) + ' ' + c + ' ' + (cx - w) + ' ' + cy + 'Z';
+  function mouthFillPath(cx, cy, w, dip, open, mc) {
+    var c = cy + (dip + open) * 1.33, m = (mc === undefined ? 0.75 : mc);
+    return lipPath(cx, cy, w, dip, mc) + 'C' + (cx + w * m) + ' ' + c + ' ' + (cx - w * m) + ' ' + c + ' ' + (cx - w) + ' ' + cy + 'Z';
   }
 
   /* البق كشكل هلالي: حد خارجي (dip) وحد داخلي (dip - t) بيتقابلوا في الطرفين */
-  function lipCrescentPath(cx, cy, w, dip, t) {
+  function lipCrescentPath(cx, cy, w, dip, t, mc) {
     var t2 = t * (dip < 0 ? -1 : 1);
+    var m = (mc === undefined ? 0.75 : mc);
     var inner = cy + (dip - t2) * 1.33;
-    return lipPath(cx, cy, w, dip) + 'C' + (cx + w * 0.75) + ' ' + inner + ' ' + (cx - w * 0.75) + ' ' + inner + ' ' + (cx - w) + ' ' + cy + 'Z';
+    return lipPath(cx, cy, w, dip, mc) + 'C' + (cx + w * m) + ' ' + inner + ' ' + (cx - w * m) + ' ' + inner + ' ' + (cx - w) + ' ' + cy + 'Z';
   }
 
   function cheekMarks(side) {
@@ -148,22 +150,21 @@
             '<path id="' + id + '-eyeRring" d="' + eyePath(g.eyeRX, g.eyeRY, g.eyeRRX, g.eyeRRY, 1) + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="4.8" stroke-linejoin="round"/>' +
             '<path id="' + id + '-eyeRtail" d="M158 133 C162.5 138.5 165 140.5 168.5 139.5" fill="none" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
             '<g id="' + id + '-eyeRpupil">' +
-              '<circle cx="' + (g.eyeRX + 2.8) + '" cy="' + (g.eyeRY - 0.4) + '" r="9.4" fill="' + INK + '"/>' +
-              '<circle cx="' + (g.eyeRX + 4.35) + '" cy="' + (g.eyeRY - 4.7) + '" r="3" fill="' + CREAM + '"/>' +
-              '<circle cx="' + (g.eyeRX - 2.4) + '" cy="' + (g.eyeRY + 4) + '" r="1.5" fill="' + CREAM + '"/>' +
+              '<circle cx="' + (g.eyeRX + 4) + '" cy="' + (g.eyeRY + 0) + '" r="10" fill="' + INK + '"/>' +
+              '<circle cx="' + (g.eyeRX + 4.85) + '" cy="' + (g.eyeRY - 3.9) + '" r="3" fill="' + CREAM + '"/>' +
+              '<circle cx="' + (g.eyeRX - 1.9) + '" cy="' + (g.eyeRY + 4.8) + '" r="1.5" fill="' + CREAM + '"/>' +
             '</g>' +
             '<path id="' + id + '-eyeRhappy" d="' + chevronPath(g.eyeRX, g.eyeRY, -1) + '" fill="none" stroke="' + INK + '" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
           '</g>' +
 
           '<path id="' + id + '-nose" d="M110.0 129.6Q110.9 129.1 112.0 129.1Q113.1 129.1 113.7 129.3Q114.2 129.6 114.6 129.9Q114.9 130.2 115.2 130.9Q115.6 131.6 115.7 133.7Q115.8 135.9 115.4 139.3Q115.1 142.6 115.8 141.9Q116.6 141.1 117.8 140.4Q119.1 139.6 120.2 139.3Q121.3 138.9 122.8 138.8Q124.3 138.8 125.7 139.1Q127.1 139.4 128.2 140.0Q129.3 140.6 130.2 141.4Q131.0 142.3 131.2 142.9Q131.5 143.5 131.7 143.5Q131.8 143.6 132.4 145.6Q133.0 147.6 133.0 150.9Q133.0 154.2 132.6 157.3Q132.2 160.4 131.8 161.0Q131.5 161.7 131.0 162.2Q130.5 162.7 129.9 163.0Q129.3 163.2 128.2 163.2Q127.1 163.2 126.2 162.6Q125.3 162.0 125.0 161.2Q124.6 160.4 124.9 157.3Q125.1 154.2 125.0 151.7Q125.0 149.3 124.6 148.5Q124.3 147.6 123.7 147.1Q123.1 146.5 121.9 146.1Q120.8 145.8 120.1 145.9Q119.4 146.0 118.4 146.4Q117.4 146.8 116.6 147.6Q115.8 148.3 115.8 148.5Q115.8 148.6 115.3 149.1Q114.9 149.5 114.4 150.8Q113.9 152.2 113.5 155.8Q113.1 159.5 112.7 160.4Q112.2 161.4 111.4 162.0Q110.6 162.7 109.6 162.8Q108.6 162.9 107.9 162.6Q107.2 162.4 106.6 161.7Q106.0 161.0 105.9 160.4Q105.7 159.9 105.7 159.0Q105.7 158.2 106.5 152.3Q107.2 146.5 107.5 139.9Q107.9 133.4 108.0 132.6Q108.2 131.7 108.6 131.0Q109.1 130.2 110.0 129.6Z" fill="' + INK + '" fill-rule="evenodd"/>' +
-          '<g id="' + id + '-mouth">' +
+          '<path id="' + id + '-chin" d="M106.4 185.5Q106.2 185.0 109.7 186.1Q113.2 187.3 116.0 187.7Q118.8 188.0 121.9 187.7Q125.0 187.5 126.4 187.2Q127.8 186.8 130.2 185.9Q132.5 185.0 132.7 185.0Q132.8 185.0 132.9 185.2Q133.0 185.5 131.9 186.6Q130.8 187.7 128.7 188.7Q126.6 189.8 124.7 190.3Q122.8 190.8 120.1 190.9Q117.4 191.0 115.4 190.6Q113.4 190.2 111.8 189.5Q110.2 188.8 110.1 188.7Q110.1 188.5 109.2 188.1Q108.4 187.7 108.1 187.3Q107.9 187.0 107.7 187.0Q107.5 187.0 107.0 186.5Q106.5 186.0 106.4 185.5Z" fill="' + INK + '" fill-rule="evenodd"/>' +
+          '<g id="' + id + '-mouthG">' +
             '<path id="' + id + '-mouthFill" fill="' + INK + '" opacity="0" d=""/>' +
             '<ellipse id="' + id + '-tongue" cx="120" cy="180" rx="15" ry="6" fill="' + CREAM + '" clip-path="url(#' + id + '-mouthclip)" opacity="0"/>' +
             '<path id="' + id + '-lipLine" d="' + lipCrescentPath(g.faceX, g.mouthY, 35.5, 22, 8.3) + '" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
             '<path id="' + id + '-lip" d="" fill="none" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round"/>' +
           '</g>' +
-
-          '<path id="' + id + '-chin" d="M106.4 185.5Q106.2 185.0 109.7 186.1Q113.2 187.3 116.0 187.7Q118.8 188.0 121.9 187.7Q125.0 187.5 126.4 187.2Q127.8 186.8 130.2 185.9Q132.5 185.0 132.7 185.0Q132.8 185.0 132.9 185.2Q133.0 185.5 131.9 186.6Q130.8 187.7 128.7 188.7Q126.6 189.8 124.7 190.3Q122.8 190.8 120.1 190.9Q117.4 191.0 115.4 190.6Q113.4 190.2 111.8 189.5Q110.2 188.8 110.1 188.7Q110.1 188.5 109.2 188.1Q108.4 187.7 108.1 187.3Q107.9 187.0 107.7 187.0Q107.5 187.0 107.0 186.5Q106.5 186.0 106.4 185.5Z" fill="' + INK + '" fill-rule="evenodd"/>' +
           '<path id="' + id + '-tear" d="M159 148 C153 157 151 162 155 166 C159 170 165 166 164 160 C163 154 161 151 159 148 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round" opacity="0"/>' +
 
         '</g>' +
@@ -183,7 +184,7 @@
       eyeLpupil: $('eyeLpupil'), eyeRpupil: $('eyeRpupil'),
       eyeLhappy: $('eyeLhappy'), eyeRhappy: $('eyeRhappy'), eyeRtail: $('eyeRtail'),
       nose: $('nose'),
-      mouthFill: $('mouthFill'), lipLine: $('lipLine'), clip: $('clip'),
+      mouthG: $('mouthG'), mouthFill: $('mouthFill'), lipLine: $('lipLine'), clip: $('clip'),
       tongue: $('tongue'), lip: $('lip'),
       cheekL: $('cheekL'), cheekR: $('cheekR'), tear: $('tear')
     };
@@ -248,24 +249,28 @@
       var mopen = Math.max(0, p.mopen + (talking ? 9 + 7 * Math.sin(t / 95) : 0));
       var mx = G.faceX + p.mx, my = G.mouthY + (p.mdy || 0);
       /* حماية: البق ما يطلعش في المناخير (المناخير بتخلص عند ١٥٩.٥) */
-      var peak = my + p.mdip;   /* أعلى نقطة في خط البق */
-      if (peak - p.mthick < 167) my += 167 - (peak - p.mthick);
-      R.lipLine.setAttribute('d', lipCrescentPath(mx, my, p.mw, p.mdip, p.mthick));
-      var fillD = mouthFillPath(mx, my, p.mw, p.mdip, mopen);
+      var closed = clamp(1 - (mopen - 12) / 4, 0, 1);
+      /* حماية: أعلى حبرة في البق تفضل تحت حبرة المناخير (١٦٣.٢) */
+      var topInk = my + (p.mdip < 0 ? p.mdip : p.mdip - (closed > 0.5 ? p.mthick : 0)) - 1.7;
+      if (topInk < 166) my += 166 - topInk;
+      R.lipLine.setAttribute('d', lipCrescentPath(mx, my, p.mw, p.mdip, p.mthick, p.mc));
+      if (p.mrot) R.mouthG.setAttribute('transform', 'rotate(' + p.mrot + ' ' + mx + ' ' + my + ')');
+      else R.mouthG.removeAttribute('transform');
+      var fillD = mouthFillPath(mx, my, p.mw, p.mdip, mopen, p.mc);
       R.mouthFill.setAttribute('d', fillD);
       R.clip.setAttribute('d', fillD);
-      R.mouthFill.setAttribute('opacity', clamp((mopen - 2) / 5, 0, 1).toFixed(3));
+      R.mouthFill.setAttribute('opacity', clamp((mopen - 13) / 4, 0, 1).toFixed(3));
       R.tongue.setAttribute('opacity', (clamp((mopen - 11) / 10, 0, 1) * clamp((p.mdip - 4) / 6, 0, 1)).toFixed(3));
       R.tongue.setAttribute('cx', mx);
-      R.tongue.setAttribute('cy', my + p.mdip + mopen * 0.82);
+      R.tongue.setAttribute('cy', my + p.mdip + mopen * 0.52);
       R.tongue.setAttribute('rx', Math.max(6, p.mw * 0.46));
-      R.tongue.setAttribute('ry', Math.max(2, mopen * 0.26));
+      R.tongue.setAttribute('ry', Math.max(2, mopen * 0.17));
 
       var under = my + p.mdip + mopen + 2, uw = p.mw * 0.5;
       R.lip.setAttribute('d', 'M' + (mx - uw) + ' ' + under + 'Q' + mx + ' ' + (under + 6) + ' ' + (mx + uw) + ' ' + under);
-      var closed = clamp(1 - (mopen - 6) / 6, 0, 1);
       R.lipLine.setAttribute('fill-opacity', closed.toFixed(3));
-      R.lip.setAttribute('opacity', (1 - closed).toFixed(3));
+      R.lipLine.setAttribute('opacity', closed.toFixed(3));
+      R.lip.setAttribute('opacity', '0');
 
       R.cheekL.setAttribute('opacity', clamp(p.cheek, 0, 1).toFixed(3));
       R.cheekR.setAttribute('opacity', clamp(p.cheek, 0, 1).toFixed(3));
