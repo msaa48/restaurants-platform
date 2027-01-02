@@ -35,20 +35,20 @@
     think: {
       eye: 1, squint: 0.10, happy: 0, gx: -3.6, gy: -4.4,
       browYL: -1.5, browYR: -6, browTL: 2, browTR: -10,
-      mw: 14, mdip: 9, mopen: 4, mx: 10,
-      cheek: 0.85, tear: 0, tilt: -2.6, sway: 0.5, noseY: 0, mdy: 0
+      mw: 14, mdip: 9, mopen: 4, mx: 10, mdy: 6.5,
+      cheek: 0.85, tear: 0, tilt: -2.6, sway: 0.5, noseY: 0
     },
     found: {
       eye: 1, squint: 1, happy: 1, gx: 0, gy: 0,
       browYL: -3.5, browYR: -3.5, browTL: -5, browTR: 5,
-      mw: 34, mdip: 16, mopen: 24, mx: 0,
-      cheek: 1.3, tear: 0, tilt: 0, sway: 0.4, noseY: -1, mdy: 1
+      mw: 34, mdip: 14, mopen: 18, mx: 0, mdy: 5.5,
+      cheek: 1.3, tear: 0, tilt: 0, sway: 0.4, noseY: -1
     },
     empty: {
       eye: 1, squint: 0.06, happy: 0, gx: 0, gy: 3.8,
       browYL: -1, browYR: -1, browTL: -14, browTR: 14,
-      mw: 22, mdip: -8, mopen: 3, mx: 0,
-      cheek: 0.7, tear: 1, tilt: 2.6, sway: 0.6, noseY: 1, mdy: 0
+      mw: 21, mdip: -4, mopen: 3, mx: 0, mdy: 14,
+      cheek: 0.7, tear: 1, tilt: 2.6, sway: 0.6, noseY: 1
     },
     error: {
       eye: 1.13, squint: 0, happy: 0, gx: 0, gy: 0,
@@ -256,6 +256,9 @@
 
       var mopen = Math.max(0, p.mopen + (talking ? 9 + 7 * Math.sin(t / 95) : 0));
       var mx = G.faceX + p.mx, my = G.mouthY + (p.mdy || 0);
+      /* حماية: البق ما يطلعش في المناخير (المناخير بتخلص عند ١٥٩.٥) */
+      var mtop = my + Math.min(p.mdip, 0);
+      if (mtop < 166) my += 166 - mtop;
       R.lipLine.setAttribute('d', lipPath(mx, my, p.mw, p.mdip));
       var fillD = mouthFillPath(mx, my, p.mw, p.mdip, mopen);
       R.mouthFill.setAttribute('d', fillD);
