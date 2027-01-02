@@ -368,14 +368,14 @@
 
   /* ---------- الماركب ---------- */
 
-  function svgMarkup(id, C, pose) {
+  function svgMarkup(id, C, pose, bodyStyle) {
     var g = C.g, P = C.parts;
     var s = '<svg class="shg-mascot" viewBox="' + (g.vb || '0 0 240 240') + '" width="100%" height="100%" role="img" aria-label="' + (C.alt || 'وش SHG AI') + '" xmlns="http://www.w3.org/2000/svg">';
     var lw = g.lipW || 35.5, lh = g.lipH || 22, ld = g.lipD || 8.3, cw = g.clipW || 33.5, ch = g.clipH || 23;
     s += '<defs><clipPath id="' + id + '-mouthclip"><path id="' + id + '-clip" d="' + mouthFillPath(g.faceX, g.mouthY, cw, ch, 3) + '"/></clipPath></defs>';
     s += '<g id="' + id + '-frame"' + ((g.dx || g.dy) ? ' transform="translate(' + (g.dx || 0) + ' ' + (g.dy || 0) + ')"' : '') + '>';
     /* الجسم: مش موجود في الريفيرنس، ده رسم من عندي - مؤقتة */
-    var bodySrc = (pose && C.bodies && C.bodies[pose]) || C.body;
+    var bodySrc = (bodyStyle === 'color' && C.bodiesC && (C.bodiesC[pose] || C.bodiesC.A)) || (pose && C.bodies && C.bodies[pose]) || C.body;
     if (bodySrc) s += bodySrc.replace(/@/g, id + '-');
     s += '<g id="' + id + '-root"><g id="' + id + '-head">';
     if (C.back) s += C.back.replace(/@/g, id + '-');
@@ -426,61 +426,129 @@
     return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 9.5) + '" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.4"/>';
   }
   /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية مستقيمة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية مستقيمة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية مستقيمة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية مستقيمة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية بتلف حوالين الفتحة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  /* الجلابية الصعيدية - مؤقتة: مرسومة على صور مراجع حقيقية (رقبة مدورة بدون ياقة، كلفة مضفّرة،
-     كم واسع بحاشية بتلف حوالين الفتحة، طيّات رأسية، سيالة يمين وفتحة شمال). مش من ريفيرنس الأوجه. */
-  function boyBody(pose) {
+     كم واسع بحاشية بتلف حوالين الفتحة، كف بصوابع، شبشب بحزام، طيّات، سيالة يمين وفتحة شمال).
+     وضعين: 'line' خط بس زي باقي الرسم، و 'color' بتظليل ولون زي صور المرجع. مش من ريفيرنس الأوجه. */
+  function handPath() {
+    /* كف بإبهام حقيقي نازل من الجنب وأربع صوابع منفصلة بفراغات */
+    var f = [[-11.6, -6.6, 35], [-4.2, 1.2, 36.4], [3.6, 9, 36.6], [10.6, 14.8, 35]];
+    var d = 'M-11 -6 C-12.6 0 -13.2 3 -13.4 5.5';
+    /* الإبهام: كبسولة نازلة من جنب الكف */
+    d += ' C-15.2 8 -16.4 12.4 -16.2 16.6 C-16 20.4 -13.8 21.2 -12.4 19.4';
+    d += ' C-11.9 18.6 -12.2 17.4 -12.8 16.4';
+    d += ' C-12.8 18 -12.8 19 -12.8 20.4';
+    for (var i = 0; i < f.length; i++) {
+      var x0 = f[i][0], x1 = f[i][1], tip = f[i][2], mid = (x0 + x1) / 2;
+      d += ' C' + (x0 - 0.1) + ' 22.5 ' + (x0 + 0.1) + ' 26.5 ' + (x0 + 0.2) + ' 30';
+      d += ' C' + (x0 + 0.3) + ' ' + (tip - 3.4) + ' ' + (x0 + 0.4) + ' ' + tip + ' ' + mid + ' ' + tip;
+      d += ' C' + (x1 - 0.4) + ' ' + tip + ' ' + (x1 - 0.3) + ' ' + (tip - 3.4) + ' ' + (x1 - 0.2) + ' 30';
+      d += ' C' + (x1 - 0.1) + ' 27.4 ' + x1 + ' 26 ' + (x1 + 0.1) + ' 25.4';
+    }
+    d += ' C14.8 18 13.8 6 11 -6 Z';
+    return d;
+  }
+  var THUMB = '';
+
+  function boyBody(pose, mode) {
+    var col = mode === 'color';
+    var SKIN = '#FDFBF6';
+    var CLOTH = col ? '#F4EDDC' : '#FDFBF6';
+    var SH = col ? '#DDE9EC' : 'none';
+    var SH2 = col ? '#CBDDE2' : 'none';
+    var W = 4.6, W2 = 2.8, W3 = 1.8, W4 = 1.4;
     var s = '<g id="@body">';
-    s += '<path d="M88 548 C82 558 81 567 84 571 L114 571 C116 563 114 552 110 546 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
-    s += '<path d="M130 546 C126 552 124 563 126 571 L156 571 C159 567 158 558 152 548 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.2" stroke-linejoin="round"/>';
-    s += '<g id="@armL"><path d="M44 322 C42 340 42 354 46 361 C49 365 55 365 58 361 C62 354 62 340 60 322 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.4" stroke-linejoin="round"/><path d="M44 338 C39 341 38 348 41 353 C43 356 46 356 47 354 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.0" stroke-linejoin="round"/></g>';
-    s += '<g id="@armR"><path d="M196 322 C198 340 198 354 194 361 C191 365 185 365 182 361 C178 354 178 340 180 322 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.4" stroke-linejoin="round"/><path d="M196 338 C201 341 202 348 199 353 C197 356 194 356 193 354 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="3.0" stroke-linejoin="round"/></g>';
-    s += '<path d="M100 186 L100 224 M140 186 L140 224" fill="none" stroke="' + BI + '" stroke-width="3.4" stroke-linecap="round"/>';
-    s += '<path d="M100 220 C97 227 90 231 80 235 C64 242 54 250 50 262 C46 290 42 314 41 326 C45 336 57 338 67 332 C66 400 65 470 63 556 C88 562 152 562 177 556 C175 470 174 400 173 332 C183 338 195 336 199 326 C198 314 194 290 190 262 C186 250 176 242 160 235 C150 231 143 227 140 220 C138 230 130 234 120 234 C110 234 102 230 100 220 Z" fill="' + BC + '" stroke="' + BI + '" stroke-width="4" stroke-linejoin="round"/>';
-    s += '<path d="M41 326 L43 318 C47 328 57 330 65 324" fill="none" stroke="' + BI + '" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>';
-    s += '<path d="M199 326 L197 318 C193 328 183 330 175 324" fill="none" stroke="' + BI + '" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>';
-    s += '<path d="M106 222 C108 228 113 231 120 231 C127 231 132 228 134 222 L134 296 L106 296 Z" fill="none" stroke="' + BI + '" stroke-width="2.8" stroke-linejoin="round"/>';
-    s += '<path d="M103.0 236 q2.2 3.5 0 7.0 q-2.2 3.5 0 7.0 q2.2 3.5 0 7.0 q-2.2 3.5 0 7.0 q2.2 3.5 0 7.0 q-2.2 3.5 0 7.0 q2.2 3.5 0 7.0 q-2.2 3.5 0 7.0" fill="none" stroke="' + BI + '" stroke-width="1.8" stroke-linecap="round"/>';
-    s += '<path d="M137.0 236 q-2.2 3.5 0 7.0 q2.2 3.5 0 7.0 q-2.2 3.5 0 7.0 q2.2 3.5 0 7.0 q-2.2 3.5 0 7.0 q2.2 3.5 0 7.0 q-2.2 3.5 0 7.0 q2.2 3.5 0 7.0" fill="none" stroke="' + BI + '" stroke-width="1.8" stroke-linecap="round"/>';
-    s += '<circle cx="114" cy="250" r="2.7" fill="' + BI + '"/>';
-    s += '<circle cx="126" cy="250" r="2.7" fill="' + BI + '"/>';
-    s += '<circle cx="114" cy="264" r="2.7" fill="' + BI + '"/>';
-    s += '<circle cx="126" cy="264" r="2.7" fill="' + BI + '"/>';
-    s += '<circle cx="114" cy="278" r="2.7" fill="' + BI + '"/>';
-    s += '<circle cx="126" cy="278" r="2.7" fill="' + BI + '"/>';
-    s += '<circle cx="114" cy="292" r="2.7" fill="' + BI + '"/>';
-    s += '<circle cx="126" cy="292" r="2.7" fill="' + BI + '"/>';
-    s += '<path d="M98 340 C96 410 95 480 94 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
-    s += '<path d="M108 346 C107 416 106 484 105 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
-    s += '<path d="M132 346 C133 416 134 484 135 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
-    s += '<path d="M142 340 C144 410 145 480 146 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
-    s += '<path d="M70 402 C69 452 68 506 68 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
-    s += '<path d="M170 402 C171 452 172 506 172 552" fill="none" stroke="' + BI + '" stroke-width="2.6" stroke-linecap="round"/>';
-    s += '<path d="M76 430 C81 435 88 435 93 430 M76 430 C76 448 76 456 78 463 C83 468 87 468 91 463 C93 456 93 448 93 430" fill="none" stroke="' + BI + '" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>';
-    s += '<path d="M157 410 L157 458 M161 410 L161 456" fill="none" stroke="' + BI + '" stroke-width="2.8" stroke-linecap="round"/>';
+
+    if (col) s += '<ellipse cx="120" cy="576" rx="60" ry="7" fill="' + SH + '"/>';
+
+    /* ===== الرجلين ===== */
+    var legL = 'M94 520 C92 530 92 540 93 550 L110 550 C111 540 111 530 110 520 Z';
+    var legR = 'M146 520 C148 530 148 540 147 550 L130 550 C129 540 129 530 130 520 Z';
+    s += '<path d="' + legL + '" fill="' + SKIN + '" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linejoin="round"/>';
+    s += '<path d="' + legR + '" fill="' + SKIN + '" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linejoin="round"/>';
+
+    /* ===== الشبشب ===== */
+    function sandal(cx) {
+      var t = '';
+      /* النعل */
+      t += '<ellipse cx="' + cx + '" cy="569" rx="12" ry="3.4" fill="' + (col ? INK : CLOTH) + '" stroke="' + INK + '" stroke-width="' + W2 + '"/>';
+      /* القدم قاعدة على النعل، مقدّمها للأمام */
+      var f = 'M' + (cx - 8) + ' 549';
+      /* مقدّمة القدم مسننة = صوابع */
+      f += ' C' + (cx - 9.4) + ' 553 ' + (cx - 9.8) + ' 555 ' + (cx - 8.9) + ' 556.6';
+      f += ' C' + (cx - 10.8) + ' 558 ' + (cx - 11) + ' 560.2 ' + (cx - 9.5) + ' 561.8';
+      f += ' C' + (cx - 10.6) + ' 563.6 ' + (cx - 10.4) + ' 565.2 ' + (cx - 9) + ' 566.6';
+      f += ' C' + (cx - 7) + ' 568.6 ' + (cx + 3.6) + ' 568.6 ' + (cx + 7.8) + ' 566.6';
+      f += ' C' + (cx + 9.6) + ' 562 ' + (cx + 9) + ' 554 ' + (cx + 8) + ' 549 Z';
+      t += '<path d="' + f + '" fill="' + SKIN + '" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linejoin="round"/>';
+      /* حزام الشبشب: V على وجه القدم */
+      t += '<path d="M' + (cx - 7.6) + ' 566.4 L' + (cx - 0.6) + ' 559.8 L' + (cx + 6.6) + ' 566.4" fill="none" stroke="' + INK + '" stroke-width="' + W3 + '" stroke-linejoin="round" stroke-linecap="round"/>';
+      t += '<path d="M' + (cx - 8.6) + ' 567.6 L' + (cx - 0.6) + ' 561.6 L' + (cx + 7.6) + ' 567.6" fill="none" stroke="' + INK + '" stroke-width="' + W4 + '" stroke-linejoin="round" stroke-linecap="round"/>';
+      return t;
+    }
+    s += sandal(99);
+    s += sandal(141);
+
+    /* ===== الإيدين ===== */
+    function hand(cx) {
+      var mirror = cx > 120;
+      var t = '<g transform="translate(' + cx + ' 330)' + (mirror ? ' scale(-1 1)' : '') + '">';
+      t += '<path d="' + handPath() + '" fill="' + SKIN + '" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linejoin="round"/>';
+      t += '</g>';
+      return t;
+    }
+    var hands = hand(52) + hand(188);
+
+    /* ===== الجسم ===== */
+    var torso = 'M100 220 C97 227 90 231 80 235 C64 242 54 250 50 262 C46 290 42 314 41 326 C45 336 57 338 67 332 C66 400 65 470 63 542 C88 550 152 550 177 542 C175 470 174 400 173 332 C183 338 195 336 199 326 C198 314 194 290 190 262 C186 250 176 242 160 235 C150 231 143 227 140 220 C138 230 130 234 120 234 C110 234 102 230 100 220 Z';
+    if (col) s += '<defs><clipPath id="@bt"><path d="' + torso + '"/></clipPath></defs>';
+    s += '<path d="' + torso + '" fill="' + CLOTH + '" stroke="' + INK + '" stroke-width="' + W + '" stroke-linejoin="round"/>';
+    if (col) {
+      s += '<g clip-path="url(#@bt)">';
+      s += '<path d="M58 334 C61 380 61 460 60 546 L42 546 C44 460 44 380 42 334 Z" fill="' + SH + '"/>';
+      s += '<path d="M182 334 C179 380 179 460 180 546 L198 546 C196 460 196 380 198 334 Z" fill="' + SH + '"/>';
+      s += '<path d="M54 522 C86 532 154 532 186 522 L186 552 C154 560 86 560 54 552 Z" fill="' + SH2 + '"/>';
+      s += '</g>';
+    }
+    /* حاشية الكم */
+    var hem = '';
+    hem += '<path d="M41 326 C45 336 57 338 67 332 L67 324 C57 330 45 328 41 318 Z" fill="' + CLOTH + '" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linejoin="round"/>';
+    hem += '<path d="M199 326 C195 336 183 338 173 332 L173 324 C183 330 195 328 199 318 Z" fill="' + CLOTH + '" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linejoin="round"/>';
+    /* ===== الفتحة والكلفة ===== */
+    s += '<path d="M106 222 C108 228 113 231 120 231 C127 231 132 228 134 222 L134 296 L106 296 Z" fill="' + CLOTH + '" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linejoin="round"/>';
+    s += '<path d="M103.5 232 q1.4 2.6 0 5.2 q-1.4 2.6 0 5.2 q1.4 2.6 0 5.2 q-1.4 2.6 0 5.2 q1.4 2.6 0 5.2 q-1.4 2.6 0 5.2 q1.4 2.6 0 5.2" fill="none" stroke="' + INK + '" stroke-width="' + W4 + '" stroke-linecap="round"/>';
+    s += '<path d="M136.5 232 q-1.4 2.6 0 5.2 q1.4 2.6 0 5.2 q-1.4 2.6 0 5.2 q1.4 2.6 0 5.2 q-1.4 2.6 0 5.2 q1.4 2.6 0 5.2 q-1.4 2.6 0 5.2" fill="none" stroke="' + INK + '" stroke-width="' + W4 + '" stroke-linecap="round"/>';
+    var by = [250, 263, 276, 289];
+    for (var i = 0; i < by.length; i++) {
+      s += '<circle cx="113" cy="' + by[i] + '" r="2.6" fill="' + INK + '"/>';
+      s += '<circle cx="127" cy="' + by[i] + '" r="2.6" fill="' + INK + '"/>';
+    }
+
+    /* ===== الطيّات ===== */
+    var folds = [
+      'M100 316 C97 380 94 450 92 522',
+      'M110 320 C108 390 106 460 105 528',
+      'M130 320 C132 390 134 460 135 528',
+      'M140 316 C143 380 146 450 148 522',
+      'M72 390 C70 430 69 470 68 514',
+      'M168 390 C170 430 171 470 172 514'
+    ];
+    for (var f2 = 0; f2 < folds.length; f2++) s += '<path d="' + folds[f2] + '" fill="none" stroke="' + INK + '" stroke-width="' + W3 + '" stroke-linecap="round"/>';
+    s += '<path d="M86 366 C92 370 98 370 102 366" fill="none" stroke="' + INK + '" stroke-width="' + W4 + '" stroke-linecap="round"/>';
+    s += '<path d="M138 366 C142 370 148 370 154 366" fill="none" stroke="' + INK + '" stroke-width="' + W4 + '" stroke-linecap="round"/>';
+    s += '<path d="M104 470 C110 474 118 474 124 470" fill="none" stroke="' + INK + '" stroke-width="' + W4 + '" stroke-linecap="round"/>';
+
+    /* ===== السيالة والفتحة ===== */
+    s += '<path d="M78 430 C83 434 88 434 92 430 M78 430 C78 448 78 456 80 462 C84 466 88 466 91 462 C92 456 92 448 92 430" fill="none" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<path d="M157 410 L157 456 M161 410 L161 454" fill="none" stroke="' + INK + '" stroke-width="' + W3 + '" stroke-linecap="round"/>';
+
+    /* ===== الرقبة ===== */
+    s += '<path d="M100 186 L100 224 M140 186 L140 224" fill="none" stroke="' + INK + '" stroke-width="' + W2 + '" stroke-linecap="round"/>';
+    s += hands + hem;
+
     return s;
   }
   function reg(id, label, geo, parts, extra) {
     var C = { id: id, label: label, g: normGeo(geo), parts: parts || PARTS.boy, alt: 'وش SHG AI' };
-    if (extra) { C.back = extra.back; C.front = extra.front; C.body = extra.body; if (extra.vb) C.g.vb = extra.vb; C.bodies = extra.bodies; }
+    if (extra) { C.back = extra.back; C.front = extra.front; C.body = extra.body; if (extra.vb) C.g.vb = extra.vb; C.bodies = extra.bodies; C.bodiesC = extra.bodiesC; }
     C.states = {};
     for (var k in STATES) C.states[k] = scaleState(STATES[k], C.g.k);
     var mk = C.g.mouthK || 1;
@@ -506,7 +574,7 @@
     opts = opts || {};
     var C = CHARS[opts.character] || CHARS.boy;
     var id = 'shgm' + (++uid);
-    el.innerHTML = svgMarkup(id, C, opts.pose);
+    el.innerHTML = svgMarkup(id, C, opts.pose, opts.bodyStyle);
     var g = C.g, S = C.states;
     var $ = function (n) { return el.querySelector('#' + id + '-' + n); };
     var R = {
@@ -712,7 +780,7 @@
     return api;
   }
 
-  reg('boy', 'الولد', GEO.boy, PARTS.boy, { body: boyBody('A'), bodies: { A: boyBody('A'), B: boyBody('B'), C: boyBody('C') }, vb: '0 0 240 580' });
+  reg('boy', 'الولد', GEO.boy, PARTS.boy, { body: boyBody('A'), bodies: { A: boyBody('A'), B: boyBody('B'), C: boyBody('C') }, bodiesC: { A: boyBody('A', 'color'), B: boyBody('B', 'color'), C: boyBody('C', 'color') }, vb: '0 0 240 580' });
   PARTS.girl = PARTS_GIRL;
   reg('girl', 'ديل الحصان', GEO.girl, PARTS_GIRL, null);
   reg('hijab', 'المحجبة', GEO.hijab, PARTS_HIJAB, null);
@@ -723,7 +791,7 @@
 
   global.SOHAGMascot = {
     mount: mount,
-    svg: function (ch) { return svgMarkup('shgm' + (++uid), CHARS[ch] || CHARS.boy); },
+    svg: function (ch, o) { return svgMarkup('shgm' + (++uid), CHARS[ch] || CHARS.boy, o && o.pose, o && o.bodyStyle); },
     characters: function () { return Object.keys(CHARS); },
     char: function (ch) { return CHARS[ch] || CHARS.boy; },
     states: Object.keys(STATES),
