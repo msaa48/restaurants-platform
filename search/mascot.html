@@ -54,7 +54,7 @@ h2{font-size:14px;font-weight:600;margin:24px 0 10px}
   <div id="stateName">مستني</div>
   <div class="btns" id="chars">
     <button type="button" data-c="boy" aria-pressed="true">الولد</button>
-    <button type="button" class="soon" disabled>ديل الحصان · لسه</button>
+    <button type="button" data-c="girl" aria-pressed="false">ديل الحصان</button>
     <button type="button" class="soon" disabled>المحجبة · لسه</button>
     <button type="button" class="soon" disabled>الإيشارب · لسه</button>
     <button type="button" class="soon" disabled>الجد · لسه</button>
@@ -126,6 +126,7 @@ h2{font-size:14px;font-weight:600;margin:24px 0 10px}
   var nameEl = document.getElementById('stateName');
   var btns = [].slice.call(document.querySelectorAll('#states button'));
   var chips = [].slice.call(document.querySelectorAll('#chars button[data-c]'));
+  chips.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.c === char)); });
   function apply(s){
     big.set(s); cmp.set(s);
     smalls.forEach(function(m){ m.set(s); });
