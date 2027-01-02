@@ -416,13 +416,13 @@
   var CHARS = {};
   /* BODY_BOY: مفيش جسم في ريفيرنس الشيت - الجسم ده مرسوم من عندي و مؤقتة، مستني موافقة المستخدم */
   var BODY_BOY = '<g id="@body">' +
-    '<path d="M106 172 L106 216 M134 172 L134 216" fill="none" stroke="#035565" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path d="M106 208 C102 224 74 230 60 242 C51 250 48 262 48 274 L48 408 L192 408 L192 274 C192 262 189 250 180 242 C166 230 138 224 134 208 Z" fill="#FDFBF6" stroke="#035565" stroke-width="4.2" stroke-linejoin="round"/>' +
-    '<path d="M110 210 L120 232 L130 210" fill="none" stroke="#035565" stroke-width="3.4" stroke-linejoin="round"/>' +
-    '<path d="M120 232 L120 408" fill="none" stroke="#035565" stroke-width="2.8"/>' +
-    '<circle cx="120" cy="264" r="2.8" fill="#035565"/><circle cx="120" cy="298" r="2.8" fill="#035565"/>' +
-    '<path d="M74 246 C68 268 66 292 66 316 L66 408" fill="none" stroke="#035565" stroke-width="3" stroke-linecap="round"/>' +
-    '<path d="M166 246 C172 268 174 292 174 316 L174 408" fill="none" stroke="#035565" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M106 170 L106 232 M134 170 L134 232" fill="none" stroke="#035565" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M106 222 C102 238 74 244 60 256 C51 264 48 276 48 288 L48 408 L192 408 L192 288 C192 276 189 264 180 256 C166 244 138 238 134 222 Z" fill="#FDFBF6" stroke="#035565" stroke-width="4.2" stroke-linejoin="round"/>' +
+    '<path d="M110 224 L120 246 L130 224" fill="none" stroke="#035565" stroke-width="3.4" stroke-linejoin="round"/>' +
+    '<path d="M120 246 L120 408" fill="none" stroke="#035565" stroke-width="2.8"/>' +
+    '<circle cx="120" cy="278" r="2.8" fill="#035565"/><circle cx="120" cy="312" r="2.8" fill="#035565"/>' +
+    '<path d="M74 260 C68 282 66 306 66 330 L66 408" fill="none" stroke="#035565" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M166 260 C172 282 174 306 174 330 L174 408" fill="none" stroke="#035565" stroke-width="3" stroke-linecap="round"/>' +
     '</g>';
   function reg(id, label, geo, parts, extra) {
     var C = { id: id, label: label, g: normGeo(geo), parts: parts || PARTS.boy, alt: 'وش SHG AI' };
